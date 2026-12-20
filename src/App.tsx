@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Clock3,
-  Command, CreditCard, LayoutDashboard, LogOut, Menu, Plus, Search,
+  Command, CreditCard, LayoutDashboard, Menu, Plus, Search,
   Settings2, ShieldCheck, Users, Wallet, X, Sparkles, CalendarDays,
   MoreHorizontal, CheckCircle2, ArrowRight,
 } from 'lucide-react'
