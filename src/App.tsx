@@ -221,6 +221,7 @@ function App() {
     const channel = supabase.channel('yoya-dashboard-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_orders' }, () => refresh(role, session.user.id).catch(() => {}))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'yoya_chat_messages' }, () => refresh(role, session.user.id).catch(() => {}))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'yoya_service_requests' }, () => refresh(role, session.user.id).catch(() => {}))
     if (role === 'admin') {
       channel
         .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
@@ -539,12 +540,12 @@ function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabl
     { name: 'Perfume & beauty', detail: 'Personal care and gifts', icon: Store },
   ]
   return <>
-    <div className="welcome-row"><div><span className="eyebrow-small">YOUR YOYA ACCOUNT</span><h2>Let's get it moving.</h2><p>Arrange a pickup, follow your deliveries and stay updated.</p></div><button className="btn-primary" onClick={onNew}><Plus size={17}/> New delivery</button></div>
+    <div className="welcome-row"><div><span className="eyebrow-small">YOUR YOYA ACCOUNT</span><h2>Let's get it moving.</h2><p>Arrange a pickup, follow your deliveries and stay updated.</p></div><button className="btn-primary" onClick={onNew}><Plus size={17}/> Request a service</button></div>
     <div className="metric-grid three"><Metric icon={Package} label="Total deliveries" value={orders.length}/><Metric icon={Activity} label="In progress" value={active.length}/><Metric icon={CheckCircle2} label="Completed" value={orders.filter((o: Order)=>o.status==='delivered').length}/></div>
     <div className="section-row"><div><h3>Explore YOYA Market</h3><p>Discover food, essentials and local products. Shopping is coming soon.</p></div><button className="btn-link" onClick={onMarket}>Explore <ArrowRight size={15}/></button></div>
     <div className="market-preview-grid">{categories.map(({name,detail,icon:Icon})=><button key={name} className="market-preview-card" onClick={onMarket}><span><Icon size={21}/></span><b>{name}</b><small>{detail}</small><em>Coming soon</em></button>)}</div>
     <div className="section-row"><div><h3>Recent deliveries</h3><p>Your latest requests and updates.</p></div><button className="btn-link" onClick={onOrders}>View all <ArrowRight size={15}/></button></div>
-    {orders.length ? <div className="order-cards">{orders.slice(0,4).map((o:Order)=><OrderCard key={o.id} order={o} role="customer" onLive={onLive} liveEnabled={liveEnabled} busy={busy}/>)}</div> : <EmptyState icon={Package} title="No deliveries yet" text="Your delivery requests will appear here." action="Create your first delivery" onClick={onNew}/>}
+    {orders.length ? <div className="order-cards">{orders.slice(0,4).map((o:Order)=><OrderCard key={o.id} order={o} role="customer" onLive={onLive} liveEnabled={liveEnabled} busy={busy}/>)}</div> : <EmptyState icon={Package} title="No deliveries yet" text="Your delivery requests will appear here." action="Request your first service" onClick={onNew}/>}
   </>
 }
 function ChatPanel({messages,userId,draft,setDraft,onSend,onShareLocation,busy}:any) {
