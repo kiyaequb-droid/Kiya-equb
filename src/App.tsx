@@ -471,7 +471,7 @@ function App() {
                 </form>}</section>}
               {role === 'customer' && page === 'orders' && <OrderList orders={visibleOrders} role={role} onUpload={uploadReceipt} busy={busy} onLive={setCustomerLive} liveEnabled={liveEnabled}/>}
               {role === 'customer' && page === 'chat' && <ChatPanel messages={chatMessages} userId={session.user.id} draft={chatDraft} setDraft={setChatDraft} onSend={sendChatMessage} onShareLocation={sendChatLocation} busy={busy}/>}
-              {role === 'customer' && page === 'account' && <AccountPanel name={profileName} email={session.user.email || ''} role={role} onSignOut={signOut}/>}
+              {role === 'customer' && page === 'account' && <AccountPanel name={profileName} email={session.user.email || ''} onSignOut={signOut}/>}
               {role === 'customer' && page === 'market' && <MarketComingSoon onDelivery={ () => setPage('new') }/>}
               {role === 'admin' && page === 'overview' && <AdminOverview stats={stats} orders={orders} agents={agents} onNavigate={setPage}/>}
               {role === 'admin' && page === 'orders' && <AdminOrders orders={visibleOrders} agents={agents} selectedAgent={selectedAgent} setSelectedAgent={setSelectedAgent} onAssign={assignAgent} busy={busy} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} onRefresh={() => refresh('admin', session.user.id)}/>}
@@ -479,7 +479,7 @@ function App() {
               {role === 'admin' && page === 'agents' && <AgentManagement agents={agents} email={agentEmail} setEmail={setAgentEmail} phone={agentPhone} setPhone={setAgentPhone} onAdd={addAgent} onToggle={toggleAgent} busy={busy}/>}
               {role === 'admin' && page === 'tracking' && <LiveTracking orders={orders.filter(o => ['assigned','agent_en_route_pickup','picked_up','in_transit'].includes(o.status))} agents={agents} locations={locations}/>}
               {role === 'admin' && page === 'settings' && <SettingsPanel settings={settings} setSettings={setSettings} onSave={saveSettings} busy={busy}/>}
-              {role === 'admin' && page === 'chat' && <AdminChatPanel messages={chatMessages} userId={session.user.id} selectedCustomer={chatRecipientId} setSelectedCustomer={setChatRecipientId} draft={chatDraft} setDraft={setChatDraft} onSend={sendChatMessage} busy={busy}/>}
+              {role === 'admin' && page === 'chat' && <AdminChatPanel messages={chatMessages} selectedCustomer={chatRecipientId} setSelectedCustomer={setChatRecipientId} draft={chatDraft} setDraft={setChatDraft} onSend={sendChatMessage} busy={busy}/>}
               {role === 'agent' && page === 'overview' && <AgentJobs orders={orders} locations={locations} onStatus={updateAgentStatus} busy={busy}/>}
               {role === 'agent' && page === 'tracking' && <AgentTracking orders={orders} />}
             </div>
@@ -529,7 +529,7 @@ function ChatPanel({messages,userId,draft,setDraft,onSend,onShareLocation,busy}:
     <div className="chat-actions"><button className="btn-outline" type="button" onClick={onShareLocation} disabled={busy==='chat-location'}><MapPin size={15}/>{busy==='chat-location'?'Getting GPS…':'Share GPS location'}</button><form onSubmit={onSend}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message to YOYA…" maxLength={2000}/><button className="btn-primary" disabled={busy==='chat-send'||!draft.trim()}><Send size={15}/> Send</button></form></div>
   </section>
 }
-function AdminChatPanel({messages,userId,selectedCustomer,setSelectedCustomer,draft,setDraft,onSend,busy}:any) {
+function AdminChatPanel({messages,selectedCustomer,setSelectedCustomer,draft,setDraft,onSend,busy}:any) {
   const customerIds=[...new Set(messages.map((m:any)=>m.customer_id))]
   const current=messages.filter((m:any)=>m.customer_id===selectedCustomer)
   return <section className="chat-panel panel-card"><div className="panel-heading"><div><span className="eyebrow-small">CUSTOMER COMMUNICATIONS</span><h2>Support inbox</h2><p>Read customer messages and GPS shares, then reply from YOYA.</p></div><span className="panel-icon"><MessageCircle/></span></div>
@@ -538,7 +538,7 @@ function AdminChatPanel({messages,userId,selectedCustomer,setSelectedCustomer,dr
     </div>
   </section>
 }
-function AccountPanel({name,email,role,onSignOut}:any) {
+function AccountPanel({name,email,onSignOut}:any) {
   return <section className="panel-card account-panel"><div className="panel-heading"><div><span className="eyebrow-small">ACCOUNT DETAILS</span><h2>Your profile</h2><p>Your registered details are protected and cannot be edited here.</p></div><span className="panel-icon"><UserCircle/></span></div>
     <div className="account-identity"><span className="account-avatar">{(name||'Y').slice(0,1).toUpperCase()}</span><div><b>{name}</b><small>YOYA customer</small></div></div>
     <div className="account-fields"><label>Full name <span>Read only</span><div><UserCircle size={16}/><b>{name||'Not available'}</b><LockIcon/></div></label><label>Email address <span>Read only</span><div><MessageCircle size={16}/><b>{email||'Not available'}</b><LockIcon/></div></label></div>
