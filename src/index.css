@@ -541,7 +541,7 @@
 .yoya-auth-modal .brand-truck-mark {
   display:grid; place-items:center; width:40px; height:40px; flex:none;
   border-radius:12px; color:#fff;
-  background:linear-gradient(145deg,#ff986e,#e9562a);
+  background:linear-gradient(145deg,#ffad86,#e85b30);
   box-shadow:0 4px 0 #a83e21,0 9px 18px #050d1d70;
   animation:yoyaTruckArrive .8s cubic-bezier(.2,.8,.2,1) both;
 }
@@ -572,16 +572,16 @@
 .yoya-auth-modal .auth-orbit-two { transform:rotate(48deg); width:170px; height:135px; }
 .yoya-auth-modal .auth-cube {
   position:relative; z-index:1; display:grid; place-items:center;
-  width:105px; height:100px; border:1px solid #ffc18c;
-  border-radius:19px; color:#7e4c2b;
-  background:linear-gradient(145deg,#ffe0b6,#d99459);
+  width:105px; height:100px; border:1px solid #ffbd9c;
+  border-radius:19px; color:#fff;
+  background:linear-gradient(145deg,#ffad86,#e85b30);
   box-shadow:12px 16px 25px #030b1c70,inset 7px 7px 12px #fff8;
   transform:rotate(-8deg);
 }
 .yoya-auth-modal .auth-truck,.yoya-auth-modal .auth-art-pin {
   position:absolute; z-index:2; display:grid; place-items:center;
   border:1px solid #ffffff2c; color:#fff;
-  background:linear-gradient(145deg,#ff986e,#e9562a);
+  background:linear-gradient(145deg,#ffad86,#e85b30);
   box-shadow:0 9px 20px #020a1b70;
 }
 .yoya-auth-modal .auth-truck { right:12%; bottom:20px; width:62px; height:58px; border-radius:17px; transform:rotate(6deg); }
@@ -590,27 +590,27 @@
 .yoya-auth-modal .auth-form-side {
   position:relative; display:flex; flex-direction:column; justify-content:center;
   min-width:0; padding:55px clamp(28px,5vw,58px) 38px;
-  background:linear-gradient(145deg,#fff,#f6f8fb);
+  background:linear-gradient(145deg,#fff,#f4f6fa);
 }
 .yoya-auth-modal .modal-close {
   top:19px; right:19px; width:36px; height:36px;
-  border:1px solid #e0e6ee; border-radius:10px;
-  background:linear-gradient(145deg,#fff,#edf1f6); color:#596a7f;
+  border:1px solid #e0e5ed; border-radius:10px;
+  background:linear-gradient(145deg,#fff,#f4f6fa); color:#596b82;
   box-shadow:0 3px 0 #dce3ec,0 7px 14px #15253a12;
   transition:transform .18s,box-shadow .18s;
 }
 .yoya-auth-modal .modal-close:hover { transform:translateY(-2px); box-shadow:0 5px 0 #dce3ec,0 10px 18px #15253a18; }
 .yoya-auth-modal .auth-form-side>.eyebrow-small { color:#e65d32; }
 .yoya-auth-modal .auth-form-side h2 {
-  margin:11px 0 6px; color:#14243a;
+  margin:11px 0 6px; color:#111d32;
   font:800 29px/1.2 Manrope,sans-serif; letter-spacing:-1px;
 }
 .yoya-auth-modal .auth-intro { margin:0; color:#758398; font-size:12px; line-height:1.7; }
 .yoya-auth-modal .auth-form-side form { display:grid; gap:16px; margin-top:27px; }
 .yoya-auth-modal .auth-form-side label { display:grid; gap:8px; color:#35465d; font-size:11px; font-weight:750; }
 .yoya-auth-modal .auth-form-side input {
-  width:100%; height:48px; padding:0 14px; border:1px solid #dce3ec;
-  border-radius:10px; outline:none; background:#fff; color:#17283d;
+  width:100%; height:48px; padding:0 14px; border:1px solid #dce2eb;
+  border-radius:10px; outline:none; background:#fff; color:#17263d;
   font:500 13px Manrope,sans-serif;
   box-shadow:inset 0 1px 2px #17283d08,0 2px 0 #e8edf3;
   transition:border-color .18s,box-shadow .18s;
