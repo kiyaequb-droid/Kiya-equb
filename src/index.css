@@ -58,3 +58,76 @@
   .form-panel,.panel-card{padding:19px}
   .empty-state{padding:34px 16px}
 }
+
+
+/* Customer account, support inbox and future market. */
+.market-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 34px}
+.market-preview-card{display:flex;min-height:145px;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border:1px solid #e1e9dc;border-radius:13px;background:linear-gradient(145deg,#fff,#f7faf4);box-shadow:0 5px 14px #203b2509;text-align:left;color:#243428;cursor:pointer}
+.market-preview-card>span{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#edf5e7;color:#62894b}
+.market-preview-card b{font-size:13px}
+.market-preview-card small{font-size:10px;color:#7b887c;line-height:1.4}
+.market-preview-card em{margin-top:auto;font-size:9px;font-style:normal;font-weight:800;letter-spacing:1px;color:#76945e}
+.market-coming{max-width:760px;margin:22px auto;padding:44px 38px;text-align:center;background:radial-gradient(circle at 50% 0,#eff7e9,transparent 48%),#fff}
+.market-coming-icon{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 19px;border-radius:19px;background:#eaf4e2;color:#638b4c;box-shadow:inset 0 2px 4px #fff,0 7px 15px #24401b12}
+.market-coming h2{margin:10px 0;font-size:29px;letter-spacing:-.8px}
+.market-coming>p{max-width:500px;margin:0 auto;color:#788478;font-size:13px;line-height:1.7}
+.market-category-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:25px 0}
+.market-category-list span{padding:9px 12px;border:1px solid #e4ebdf;border-radius:999px;background:#fafcf8;color:#53634f;font-size:11px}
+.market-coming-badge{display:inline-flex;margin:0 auto 22px;padding:8px 13px;border-radius:7px;background:#edf5e7;color:#63884e;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.chat-panel{display:flex;flex-direction:column;gap:18px;min-height:540px}
+.chat-thread{display:flex;flex:1;min-height:260px;max-height:520px;overflow:auto;flex-direction:column;gap:12px;padding:16px;border:1px solid #e8eee5;border-radius:12px;background:#f7faf5}
+.chat-message{align-self:flex-start;max-width:min(78%,520px);padding:12px 14px;border:1px solid #e4eae1;border-radius:12px 12px 12px 4px;background:#fff;box-shadow:0 3px 9px #21332108}
+.chat-message.own{align-self:flex-end;border-color:#d8e9c9;border-radius:12px 12px 4px 12px;background:#edf6e7}
+.chat-sender{display:block;margin-bottom:5px;color:#6d8758;font-size:10px;font-weight:800}
+.chat-message p{margin:0;color:#2d382e;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.chat-message time{display:block;margin-top:8px;color:#98a196;font-size:9px;text-align:right}
+.chat-location{display:flex;align-items:flex-start;gap:10px;color:#688c4e}
+.chat-location span{display:grid;gap:5px}
+.chat-location b{color:#2d3c2d;font-size:12px}
+.chat-location small{color:#788478;font-size:10px}
+.chat-location a{display:inline-flex;align-items:center;gap:4px;color:#5d8548;font-size:10px;font-weight:800;text-decoration:none}
+.chat-actions{display:grid;gap:10px}
+.chat-actions>button{justify-self:start}
+.chat-actions form,.admin-chat-compose{display:flex;gap:9px;width:100%}
+.chat-actions input,.admin-chat-compose input{flex:1;min-width:0;height:44px;padding:0 13px;border:1px solid #dfe7da;border-radius:9px;background:#fff;color:#263629;font-size:12px}
+.chat-actions input:focus,.admin-chat-compose input:focus{outline:2px solid #a9d98b80;border-color:#8dbd70}
+.admin-chat-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;min-height:390px}
+.chat-customers{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #e7ede3;border-radius:11px;background:#f8faf6}
+.chat-customers>b{padding:5px 6px 8px;color:#7c897b;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.chat-customers button{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:3px 7px;padding:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#39483a;text-align:left;cursor:pointer}
+.chat-customers button.active{border-color:#dce9d3;background:#edf5e8}
+.chat-customers button span{font-size:11px;font-weight:800}
+.chat-customers button small{grid-column:2;color:#8a9688;font-size:9px}
+.admin-chat-main{display:flex;min-width:0;flex-direction:column;gap:10px}
+.admin-chat-main .chat-thread{max-height:430px}
+.account-panel{max-width:680px}
+.account-identity{display:flex;align-items:center;gap:14px;margin:8px 0 25px;padding:17px;border:1px solid #e6ede1;border-radius:12px;background:linear-gradient(135deg,#f8fbf5,#fff)}
+.account-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e8f2e0;color:#567b42;font-size:20px;font-weight:900}
+.account-identity div{display:grid;gap:4px}
+.account-identity b{font-size:15px;color:#27362a}
+.account-identity small{font-size:10px;color:#899487;text-transform:capitalize}
+.account-fields{display:grid;gap:13px}
+.account-fields label{display:grid;gap:7px;color:#4c5b4d;font-size:11px;font-weight:800}
+.account-fields label>span{justify-self:start;color:#87977b;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.account-fields label>div{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid #e2e9de;border-radius:9px;background:#f9fbf8;color:#6b8560}
+.account-fields label>div b{flex:1;color:#2e3c30;font-size:12px;font-weight:700}
+.lock-mark{padding:4px 6px;border-radius:5px;background:#eef2eb;color:#82907e;font-size:8px;letter-spacing:.5px}
+.account-signout{margin-top:23px}
+@media(max-width:900px){.market-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-chat-layout{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:720px){
+ .market-preview-grid{gap:8px;margin-bottom:27px}
+ .market-preview-card{min-height:132px;padding:13px}
+ .market-preview-card b{font-size:11px}
+ .market-coming{margin:8px auto;padding:34px 17px}
+ .market-coming h2{font-size:23px}
+ .chat-panel{min-height:480px;padding:15px}
+ .chat-thread{min-height:250px;padding:10px}
+ .chat-message{max-width:88%;padding:10px}
+ .chat-actions form,.admin-chat-compose{flex-wrap:wrap}
+ .chat-actions form input,.admin-chat-compose input{flex-basis:100%}
+ .chat-actions form button,.admin-chat-compose button{margin-left:auto}
+ .admin-chat-layout{grid-template-columns:1fr}
+ .chat-customers{max-height:160px;overflow:auto}
+ .chat-customers button{grid-template-columns:20px 1fr auto}
+ .chat-customers button small{grid-column:3;grid-row:1}
+}
