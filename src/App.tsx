@@ -10,6 +10,10 @@ import { supabase } from './supabaseClient'
 
 type Role = 'customer' | 'admin' | 'agent'
 type Point = { lat: number; lng: number; accuracy?: number }
+
+// YOYA's fixed office pin, decoded from Plus Code J6PQ+G9G in Bule Hora.
+// The admin computer does not need GPS; all initial quotation routes start here.
+const YOYA_OFFICE_POINT: Point = { lat: 5.636375, lng: 38.238515625 }
 type Order = {
   id: string; customer_id: string; category: string; item_description: string; recipient_name?: string | null;
   recipient_phone?: string | null; pickup_note?: string | null; recipient_note?: string | null; pickup_lat: number; pickup_lng: number; destination_lat: number;
@@ -716,7 +720,7 @@ function AdminServiceRequestCard({request:r,busy,onQuote}:any){
     if(!Number.isFinite(destination.lat)||!Number.isFinite(destination.lng)||destination.lat<3||destination.lat>15||destination.lng<33||destination.lng>48)return notifyAdminRouteError('This customer pin is invalid or outside Ethiopia. Do not send a quotation. Ask the customer to share their current GPS location again.');
     setCalculating(true);
     try{
-      const officePoint=await getPosition();
+      const officePoint=YOYA_OFFICE_POINT;
       await onQuote(r,Number(product),note,officePoint,destination);
     }catch(e){notifyAdminRouteError(e instanceof Error?e.message:'Could not calculate the route.');}
     finally{setCalculating(false);}
@@ -735,8 +739,8 @@ function AdminServiceRequestCard({request:r,busy,onQuote}:any){
     </div>
     {r.service_type==='express_city_to_city'&&<div className="notice-line"><AlertTriangle size={15}/> Express pricing is pending. The 4 ETB/metre local-city formula does not apply to this service yet.</div>}
     {r.service_type!=='express_city_to_city'&&['submitted','quote_sent'].includes(r.status)&&<form className="quote-editor" onSubmit={e=>{e.preventDefault();calculateAndQuote();}}>
-      <div className="quote-coordinates"><b>Automatic route & distance</b><small>Open this request from the YOYA office. When you calculate, YOYA uses this device's current GPS as the starting point and the customer's shared map pin as the destination. Road metres and delivery price are calculated automatically—no coordinate entry.</small>
-        <button type="button" className="btn-secondary btn-small" disabled={!canQuote||calculating||busy==='quote-'+r.id} onClick={calculateAndQuote}><MapPin size={15}/>{calculating||busy==='quote-'+r.id?'Calculating road distance…':'Calculate distance from this device'}</button>
+      <div className="quote-coordinates"><b>Automatic route & distance</b><small>YOYA always uses its saved office pin (J6PQ+G9G, Bule Hora) as the starting point and the customer's shared map pin as the destination. The admin computer does not need GPS. Road distance and delivery price are calculated automatically.</small>
+        <button type="button" className="btn-secondary btn-small" disabled={!canQuote||calculating||busy==='quote-'+r.id} onClick={calculateAndQuote}><MapPin size={15}/>{calculating||busy==='quote-'+r.id?'Calculating road distance…':'Calculate route from YOYA office'}</button>
       </div>
       {isBuy&&<label>Confirmed product price (ETB)<input type="number" min="0" step="0.01" value={product} onChange={e=>setProduct(e.target.value)} required/></label>}
       <label className="full-field">Quote note<input value={note} onChange={e=>setNote(e.target.value)} placeholder="Seller confirmation, pickup instructions, timing…"/></label>
