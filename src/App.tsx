@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck, Users, Clock3, LayoutDashboard, History as HistoryIcon, UserRound } from 'lucide-react'
+import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck, Users, Clock3, LayoutDashboard, History as HistoryIcon, UserRound, Layers3 } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import type { Session } from '@supabase/supabase-js'
 
@@ -28,6 +28,7 @@ function App() {
   const [otp, setOtp] = useState('')
   const [verificationPending, setVerificationPending] = useState(false)
   const [memberCode, setMemberCode] = useState('')
+  const [adminAccess, setAdminAccess] = useState<'checking' | 'yes' | 'no'>('checking')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -65,6 +66,25 @@ function App() {
       if (mounted && !profileError && data?.member_code) setMemberCode(data.member_code)
     }
     void loadMemberCode()
+    return () => { mounted = false }
+  }, [session])
+
+  useEffect(() => {
+    let mounted = true
+    async function checkAdminAccess() {
+      if (!session) {
+        setAdminAccess('no')
+        return
+      }
+      setAdminAccess('checking')
+      const { data, error: accessError } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle()
+      if (mounted) setAdminAccess(!accessError && data ? 'yes' : 'no')
+    }
+    void checkAdminAccess()
     return () => { mounted = false }
   }, [session])
 
@@ -147,6 +167,60 @@ function App() {
   }
 
   if (!ready) return <main className="auth-page"><div className="loading-mark">ኪያ እቁብ</div></main>
+
+  if (session && adminAccess === 'checking') {
+    return <main className="dashboard-page"><div className="loading-mark">ኪያ እቁብ</div></main>
+  }
+
+  if (session && adminAccess === 'yes') {
+    const adminName = String(session.user.user_metadata?.full_name || 'Administrator')
+    return (
+      <main className="admin-page">
+        <header className="admin-header">
+          <a className="dashboard-brand" href="/"><img src={logo} alt="የኪያ እቁብ አርማ"/><span>ኪያ <b>እቁብ</b></span></a>
+          <div className="admin-header-right">
+            <span className="admin-role"><ShieldCheck size={14}/> አስተዳዳሪ</span>
+            <span className="admin-avatar">{adminName.trim().slice(0,1).toUpperCase()}</span>
+            <button className="dashboard-signout" onClick={() => void signOut()} disabled={loading}>ውጣ</button>
+          </div>
+        </header>
+        <div className="admin-layout">
+          <aside className="admin-sidebar">
+            <div className="admin-sidebar-label">WORKSPACE</div>
+            <div className="admin-nav-item active"><LayoutDashboard size={16}/> አጠቃላይ እይታ</div>
+            <div className="admin-nav-item"><Users size={16}/> አባላት</div>
+            <div className="admin-nav-item"><ArrowDownToLine size={16}/> ገቢ ጥያቄዎች</div>
+            <div className="admin-nav-item"><ArrowUpFromLine size={16}/> ወጪ ጥያቄዎች</div>
+            <div className="admin-nav-item"><Layers3 size={16}/> የእቁብ ቡድኖች</div>
+            <div className="admin-nav-item"><HistoryIcon size={16}/> የእንቅስቃሴ መዝገብ</div>
+            <div className="admin-sidebar-bottom"><ShieldCheck size={15}/> የተጠበቀ የአስተዳዳሪ መለያ</div>
+          </aside>
+          <section className="admin-main">
+            <div className="admin-welcome">
+              <div><p className="admin-eyebrow">KIYA EQUB / ADMINISTRATION</p><h1>እንኳን ደህና መጡ፣ {adminName}</h1><p>የመድረኩን እንቅስቃሴ ከዚህ ያስተዳድሩ።</p></div>
+              <span className="admin-status"><i/> የአስተዳዳሪ መዳረሻ ንቁ</span>
+            </div>
+            <div className="admin-stats-grid">
+              <article className="admin-stat-card"><span><Users size={16}/> ጠቅላላ አባላት</span><strong>—</strong><small>የአባላት መረጃ ሲገናኝ ይታያል</small></article>
+              <article className="admin-stat-card"><span><ArrowDownToLine size={16}/> በመጠባበቅ ላይ ያሉ ገቢዎች</span><strong>—</strong><small>የገቢ ማረጋገጫ ስርዓት አልተገናኘም</small></article>
+              <article className="admin-stat-card"><span><ArrowUpFromLine size={16}/> የወጪ ጥያቄዎች</span><strong>—</strong><small>የወጪ ጥያቄ ስርዓት አልተገናኘም</small></article>
+              <article className="admin-stat-card"><span><Layers3 size={16}/> የእቁብ ቡድኖች</span><strong>—</strong><small>የቡድን ማስተዳደሪያ በዝግጅት ላይ</small></article>
+            </div>
+            <section className="admin-panel">
+              <div className="admin-panel-heading"><div><h2>የአስተዳደር ማዕከል</h2><p>ዋና ዋና የመድረኩ አስተዳደር ክፍሎች</p></div><span className="admin-panel-tag">ADMIN</span></div>
+              <div className="admin-module-grid">
+                <article className="admin-module"><span className="admin-module-icon"><Users size={17}/></span><div><strong>የአባላት አስተዳደር</strong><p>የአባላት ዝርዝርና የመለያ ሁኔታ</p></div><small>በቅርቡ</small></article>
+                <article className="admin-module"><span className="admin-module-icon"><ArrowDownToLine size={17}/></span><div><strong>የገቢ ማረጋገጫ</strong><p>የተላኩ የገንዘብ ጥያቄዎችን መከታተል</p></div><small>በቅርቡ</small></article>
+                <article className="admin-module"><span className="admin-module-icon"><ArrowUpFromLine size={17}/></span><div><strong>የወጪ ጥያቄዎች</strong><p>የአባላትን የወጪ ጥያቄ መመርመር</p></div><small>በቅርቡ</small></article>
+                <article className="admin-module"><span className="admin-module-icon"><Layers3 size={17}/></span><div><strong>የእቁብ ቡድኖች</strong><p>ቡድኖችንና የዙር መርሃ ግብሮችን ማስተዳደር</p></div><small>በቅርቡ</small></article>
+              </div>
+            </section>
+            <div className="admin-notice"><ShieldCheck size={17}/><p><strong>የደህንነት ማስታወሻ</strong><span>የአስተዳዳሪ ፈቃድዎ በደህንነት የተጠበቀ ነው። የገንዘብ እንቅስቃሴዎች እስኪገነቡና እስኪረጋገጡ ድረስ እዚህ ምንም ገንዘብ አይንቀሳቀስም።</span></p></div>
+          </section>
+        </div>
+      </main>
+    )
+  }
 
   if (session) {
     const displayName = String(session.user.user_metadata?.full_name || 'የኪያ አባል')
