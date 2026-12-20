@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, Package, MapPin, Route, ShieldCheck, Clock3, FileText, ShoppingBag, Utensils, ShoppingBasket, Menu, X, UserRound, LogOut, Truck, CheckCircle2, ChevronRight } from 'lucide-react'
+import { ArrowRight, Package, MapPin, Route, ShieldCheck, FileText, ShoppingBag, Utensils, ShoppingBasket, Menu, X, UserRound, LogOut, Truck, CheckCircle2, ChevronRight } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import type { Session } from '@supabase/supabase-js'
 
