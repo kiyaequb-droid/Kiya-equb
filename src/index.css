@@ -208,3 +208,16 @@
 .quote-coordinates label{display:grid;gap:5px;font-size:10px}
 .quote-coordinates input{height:38px;min-width:0;padding:0 9px;border:1px solid #dfe7da;border-radius:7px}
 @media(max-width:720px){.topbar-signout{height:34px;padding:0 9px;font-size:10px}.topbar-signout svg{width:13px}.inline-route-map iframe{height:185px}.quote-coordinates{grid-template-columns:1fr}.quote-coordinates>b,.quote-coordinates>small{grid-column:auto}}
+
+
+/* Clean YOYA request details and live agent map */
+.delivery-form textarea{width:100%;min-height:104px;resize:vertical;padding:13px 15px;border:1px solid #dfe6dc;border-radius:10px;background:#fbfcfa;color:#263326;font:inherit;font-size:13px;line-height:1.55;box-shadow:inset 0 1px 2px #1b2b1708}
+.delivery-form textarea:focus{outline:0;border-color:#9cc77e;box-shadow:0 0 0 3px #a7d77c22}
+.live-agent-map{overflow:hidden;margin-top:12px;border:1px solid #dfe8d9;border-radius:12px;background:#f7faf5}
+.live-agent-map>div{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#536c49;font-size:11px;font-weight:700}
+.live-agent-map iframe{display:block;width:100%;height:230px;border:0}
+.tracking-waiting{margin-top:10px;padding:12px;border-radius:9px;background:#f6f8f3;color:#7b8874;font-size:11px}
+.agent-mini-job{display:grid;gap:8px}
+.agent-mini-job>a{color:#587b46;font-size:12px;font-weight:700}
+.agent-mini-job>span{color:#667362;font-size:12px}
+@media(max-width:720px){.live-agent-map iframe{height:200px}.delivery-form textarea{min-height:96px}}
