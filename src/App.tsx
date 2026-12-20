@@ -384,14 +384,22 @@ function App() {
     if(!pickupPoint||!destinationPoint)return notify('Confirm both route points on the map before calculating the route. Admin should call the pickup person and recipient to confirm exact meeting points.')
     setBusy('quote-'+request.id)
     try {
-      const routeResponse=await fetch(`https://router.project-osrm.org/route/v1/driving/${pickupPoint.lng},${pickupPoint.lat};${destinationPoint.lng},${destinationPoint.lat}?overview=full&geometries=geojson`)
-      if(!routeResponse.ok)throw new Error('The route service is unavailable. Try again shortly.')
-      const routeData=await routeResponse.json();const route=routeData.routes?.[0]
-      if(!route||!Number.isFinite(route.distance))throw new Error('No road route found between these points. Check the map pins.')
-      const distance=Math.ceil(route.distance);const deliveryFee=distance*4
+      const validEthiopiaPoint=(p:Point)=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&p.lat>=3&&p.lat<=15&&p.lng>=33&&p.lng<=48
+      if(!validEthiopiaPoint(pickupPoint)||!validEthiopiaPoint(destinationPoint))throw new Error('A route pin is outside Ethiopia or invalid. Ask the customer to share their real GPS location again, then retry.')
+      const straightLine=haversineMetres(pickupPoint.lat,pickupPoint.lng,destinationPoint.lat,destinationPoint.lng)
+      let distance=0;let duration=0;let geometry:any={type:'LineString',coordinates:[[pickupPoint.lng,pickupPoint.lat],[destinationPoint.lng,destinationPoint.lat]]}
+      if(straightLine>25){
+        const routeResponse=await fetch(`https://router.project-osrm.org/route/v1/driving/${pickupPoint.lng},${pickupPoint.lat};${destinationPoint.lng},${destinationPoint.lat}?overview=full&geometries=geojson`)
+        if(!routeResponse.ok)throw new Error('The route service is unavailable. Try again shortly.')
+        const routeData=await routeResponse.json();const route=routeData.routes?.[0]
+        if(!route||!Number.isFinite(route.distance)||!Number.isFinite(route.duration))throw new Error('No road route found between these points. Check the map pins.')
+        if(route.distance<straightLine*0.85||route.distance>100000||route.distance>straightLine*8+2000)throw new Error('The route service returned an implausible distance. No quotation was sent. Check both map pins and try again.')
+        distance=Math.ceil(route.distance);duration=Math.round(route.duration);geometry=route.geometry
+      }
+      const deliveryFee=distance*4
       const contribution=request.service_type==='buy_and_deliver'?Math.round(productPrice*50)/100:0
       const total=Math.round((contribution+deliveryFee)*100)/100
-      const {error:quoteError}=await supabase.from('yoya_service_requests').update({pickup_lat:pickupPoint.lat,pickup_lng:pickupPoint.lng,destination_lat:destinationPoint.lat,destination_lng:destinationPoint.lng,route_distance_m:distance,route_duration_s:Math.round(route.duration),route_geometry:route.geometry,product_price_etb:productPrice,customer_contribution_etb:contribution,delivery_fee_etb:deliveryFee,quote_total_etb:total,quote_note:note||null,quote_sent_at:new Date().toISOString(),status:'quote_sent',updated_at:new Date().toISOString()}).eq('id',request.id)
+      const {error:quoteError}=await supabase.from('yoya_service_requests').update({pickup_lat:pickupPoint.lat,pickup_lng:pickupPoint.lng,destination_lat:destinationPoint.lat,destination_lng:destinationPoint.lng,route_distance_m:distance,route_duration_s:duration,route_geometry:geometry,product_price_etb:productPrice,customer_contribution_etb:contribution,delivery_fee_etb:deliveryFee,quote_total_etb:total,quote_note:note||null,quote_sent_at:new Date().toISOString(),status:'quote_sent',updated_at:new Date().toISOString()}).eq('id',request.id)
       if(quoteError)throw quoteError
       const quoteMessage=`YOYA quotation #${shortId(request.id)}: road distance ${distance} m × 4 ETB = delivery ${money(deliveryFee)}. Product ${money(productPrice)}; your product share ${money(contribution)}; total due ${money(total)}. YOYA covers the other 50% of the product price. Bank: ${settings.bank_name||'Not configured'}; Account name: ${settings.account_name||'Not configured'}; Account number: ${settings.account_number||'Not configured'}. Transfer using your bank app, then upload the receipt in your request page or send it here in Chat. ${note||''}`
       const {error:chatError}=await supabase.from('yoya_chat_messages').insert({customer_id:request.customer_id,sender_id:session?.user.id,sender_role:'admin',message_type:'system',body:quoteMessage})
@@ -696,17 +704,20 @@ function InlineRouteMap({pickup,destination,label='Delivery route'}:any){if(!pic
 function notifyAdminRouteError(message:string){window.alert(message)}
 function AdminServiceRequests({requests,busy,onQuote}:any){return <><div className="welcome-row"><div><span className="eyebrow-small">CUSTOMER REQUESTS</span><h2>Review and quote services.</h2><p>Confirm pickup and destination map points. YOYA calculates road distance automatically at 4 ETB per metre.</p></div></div>{requests.length?<div className="service-request-list">{requests.map((r:any)=><AdminServiceRequestCard key={r.id} request={r} busy={busy} onQuote={onQuote}/>)}</div>:<EmptyState icon={ClipboardList} title="No new service requests" text="Customer requests will arrive here."/>}</>}
 function AdminServiceRequestCard({request:r,busy,onQuote}:any){
-  const [product,setProduct]=useState(Number(r.product_price_etb||0));
+  const [product,setProduct]=useState(r.product_price_etb==null?'':String(r.product_price_etb));
   const [note,setNote]=useState(r.quote_note||'');
   const [calculating,setCalculating]=useState(false);
   const isBuy=r.service_type==='buy_and_deliver';
   const canQuote=r.destination_lat!=null&&r.destination_lng!=null;
   const calculateAndQuote=async()=>{
     if(!canQuote)return notifyAdminRouteError('Customer has not shared a delivery map pin yet.');
+    if(isBuy&&(!product.trim()||!Number.isFinite(Number(product))||Number(product)<0))return notifyAdminRouteError('Enter a valid confirmed product price first.');
+    const destination={lat:Number(r.destination_lat),lng:Number(r.destination_lng)};
+    if(!Number.isFinite(destination.lat)||!Number.isFinite(destination.lng)||destination.lat<3||destination.lat>15||destination.lng<33||destination.lng>48)return notifyAdminRouteError('This customer pin is invalid or outside Ethiopia. Do not send a quotation. Ask the customer to share their current GPS location again.');
     setCalculating(true);
     try{
       const officePoint=await getPosition();
-      await onQuote(r,Number(product),note,officePoint,{lat:Number(r.destination_lat),lng:Number(r.destination_lng)});
+      await onQuote(r,Number(product),note,officePoint,destination);
     }catch(e){notifyAdminRouteError(e instanceof Error?e.message:'Could not calculate the route.');}
     finally{setCalculating(false);}
   };
@@ -718,7 +729,7 @@ function AdminServiceRequestCard({request:r,busy,onQuote}:any){
       {r.seller_name&&<p><b>Seller / pickup:</b> {r.seller_name} · {r.seller_phone?<a href={'tel:'+r.seller_phone}>{r.seller_phone}</a>:'No seller phone provided'}</p>}
       {r.pickup_note&&<p><b>Pickup instructions:</b> {r.pickup_note}</p>}
       {r.customer_note&&<p><b>Delivery directions:</b> {r.customer_note}</p>}
-      {canQuote?<div className="request-map-action"><p><b>Customer delivery pin received</b> · GPS accuracy ±{Math.round(r.destination_accuracy_m||0)} m</p><iframe className="request-map-frame" title={'Customer delivery pin '+shortId(r.id)} loading="lazy" src={'https://maps.google.com/maps?q='+r.destination_lat+','+r.destination_lng+'&z=16&output=embed'}/><a className="btn-secondary btn-small" href={mapUrl(r.destination_lat,r.destination_lng)} target="_blank" rel="noreferrer">Open customer pin in Maps <ExternalLink size={13}/></a></div>:<div className="notice-line"><MapPin size={15}/> Waiting for the customer's shared delivery map pin. Ask them to share location in Chat.</div>}
+      {canQuote?<div className="request-map-action"><p><b>Customer delivery pin received</b> · {Number.isFinite(Number(r.destination_accuracy_m))? `GPS accuracy ±${Math.round(Number(r.destination_accuracy_m))} m`:'GPS accuracy not provided'}</p><iframe className="request-map-frame" title={'Customer delivery pin '+shortId(r.id)} loading="lazy" src={'https://maps.google.com/maps?q='+r.destination_lat+','+r.destination_lng+'&z=16&output=embed'}/><a className="btn-secondary btn-small" href={mapUrl(r.destination_lat,r.destination_lng)} target="_blank" rel="noreferrer">Open customer pin in Maps <ExternalLink size={13}/></a></div>:<div className="notice-line"><MapPin size={15}/> Waiting for the customer's shared delivery map pin. Ask them to share location in Chat.</div>}
       {r.route_distance_m!=null&&<div className="quote-total"><small>Calculated road distance</small><strong>{Number(r.route_distance_m).toLocaleString()} metres</strong><small>Delivery fee: {money(Number(r.delivery_fee_etb||0))} · 4 ETB per metre</small></div>}
       {r.origin_city&&<p><b>City route:</b> {r.origin_city} → {r.destination_city}</p>}
     </div>
@@ -727,7 +738,7 @@ function AdminServiceRequestCard({request:r,busy,onQuote}:any){
       <div className="quote-coordinates"><b>Automatic route & distance</b><small>Open this request from the YOYA office. When you calculate, YOYA uses this device's current GPS as the starting point and the customer's shared map pin as the destination. Road metres and delivery price are calculated automatically—no coordinate entry.</small>
         <button type="button" className="btn-secondary btn-small" disabled={!canQuote||calculating||busy==='quote-'+r.id} onClick={calculateAndQuote}><MapPin size={15}/>{calculating||busy==='quote-'+r.id?'Calculating road distance…':'Calculate distance from this device'}</button>
       </div>
-      {isBuy&&<label>Confirmed product price (ETB)<input type="number" min="0" step="0.01" value={product} onChange={e=>setProduct(Number(e.target.value))} required/></label>}
+      {isBuy&&<label>Confirmed product price (ETB)<input type="number" min="0" step="0.01" value={product} onChange={e=>setProduct(e.target.value)} required/></label>}
       <label className="full-field">Quote note<input value={note} onChange={e=>setNote(e.target.value)} placeholder="Seller confirmation, pickup instructions, timing…"/></label>
       <div className="quote-total full-field"><small>Delivery price is automatic</small><strong>4 ETB × actual road metres</strong><small>{isBuy?'Customer pays 50% of product price + delivery fee. YOYA covers the other 50%.':'Customer pays the delivery fee calculated from the road route.'}</small></div>
       <button className="btn-primary" disabled={!canQuote||calculating||busy==='quote-'+r.id||Number(product)<0}>{calculating||busy==='quote-'+r.id?'Calculating route & sending…':'Calculate distance & send quotation'} <Send size={15}/></button>
