@@ -543,15 +543,56 @@ function App() {
 }
 
 function Landing({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
-  return <div className="landing-shell"><header className="landing-nav"><a className="brand-lockup" href="#home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><nav><a href="#services">Services</a><a href="#process">How it works</a><a href="#about">About</a></nav><div><button className="btn-quiet" onClick={onLogin}>Log in</button><button className="btn-primary btn-small" onClick={onSignup}>Get started <ArrowRight size={15}/></button></div></header>
-    <section className="landing-hero" id="home"><div className="hero-copy"><span className="eyebrow-small"><i/> LOCAL DELIVERY, MADE SIMPLE</span><h1>Anything you need.<br/><em>There when you need it.</em></h1><p>From important documents to everyday shopping, YOYA connects your pickup to the right destination with care, clarity and live delivery updates.</p><div className="hero-cta"><button className="btn-primary" onClick={onSignup}>Arrange a delivery <ArrowRight size={16}/></button><a className="btn-text" href="#process">See how it works <ChevronDown size={15}/></a></div><div className="hero-proof"><span><ShieldCheck size={16}/> Careful handling</span><span><Navigation size={16}/> GPS-powered routes</span><span><Activity size={16}/> Live progress</span></div></div><div className="hero-art"><div className="art-glow"/><div className="art-route"><span/><span/><span/></div><div className="art-pin art-pin-a"><MapPin/></div><div className="art-pin art-pin-b"><Package/></div><div className="art-card art-card-a"><span className="art-icon"><Bike/></span><span><b>On the move</b><small>YOYA delivery partner</small></span><i/></div><div className="art-card art-card-b"><span className="art-icon"><CheckCircle2/></span><span><b>Handled with care</b><small>Pickup to destination</small></span></div><div className="art-box"><Package size={76}/></div><div className="art-road"/></div></section>
-    <section className="landing-band"><div><strong>One simple request.</strong><span>We coordinate the rest.</span></div><div><strong>Clear pricing.</strong><span>Know the fee before paying.</span></div><div><strong>Live visibility.</strong><span>Follow your delivery in progress.</span></div></section>
-    <section className="landing-section" id="services"><div className="section-title"><span className="eyebrow-small">WHAT WE DELIVER</span><h2>One service. Many possibilities.</h2><p>Send the things that keep your day moving.</p></div><div className="category-cards">{categories.slice(0,5).map(({name,icon:Icon,detail})=><article key={name}><span><Icon size={22}/></span><h3>{name}</h3><p>{detail}</p></article>)}</div></section>
-    <section className="process-section" id="process"><div className="section-title"><span className="eyebrow-small">HOW IT WORKS</span><h2>From your place to theirs.</h2></div><div className="process-grid"><article><b>01</b><span><LocateFixed/></span><h3>Share locations</h3><p>Use GPS to share where the item is and where it needs to go.</p></article><article><b>02</b><span><CircleDollarSign/></span><h3>Confirm your fee</h3><p>Review the road route, delivery price and bank transfer details.</p></article><article><b>03</b><span><Truck/></span><h3>Track the journey</h3><p>YOYA assigns a delivery agent and keeps you updated along the way.</p></article></div></section>
-    <section className="landing-bottom" id="about"><div><span className="eyebrow-small">YOYA DELIVERY</span><h2>Good things should get there.</h2><p>Local delivery, made straightforward.</p></div><button className="btn-primary" onClick={onSignup}>Get started <ArrowRight size={16}/></button></section>
-    <footer className="landing-footer"><a className="brand-lockup" href="#home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><span>Delivery made simple.</span><span>© {new Date().getFullYear()} YOYA Delivery</span></footer></div>
+  return <div className="landing-shell yoya-landing">
+    <header className="landing-nav">
+      <a className="brand-lockup yoya-brand-enter" href="#home" aria-label="YOYA Delivery home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a>
+      <nav aria-label="Main navigation"><a href="#services">Services</a><a href="#process">How it works</a><a href="#business">Business</a><a href="#about">About YOYA</a></nav>
+      <div className="landing-nav-actions"><button className="btn-quiet" onClick={onLogin}>Log in</button><button className="btn-primary btn-small" onClick={onSignup}>Get started <ArrowRight size={15}/></button></div>
+    </header>
+    <section className="landing-hero yoya-hero" id="home">
+      <div className="hero-copy yoya-hero-copy">
+        <span className="eyebrow-small"><i/> YOUR CITY. YOUR DELIVERY PARTNER.</span>
+        <h1>From anywhere.<br/><em>To right where it matters.</em></h1>
+        <p>Need something bought, picked up or delivered? YOYA brings local shopping and reliable delivery together in one simple service.</p>
+        <div className="hero-cta"><button className="btn-primary" onClick={onSignup}>Request a delivery <ArrowRight size={16}/></button><a className="btn-text" href="#process">See how it works <ChevronDown size={15}/></a></div>
+        <div className="hero-proof"><span><ShieldCheck size={16}/> Careful handling</span><span><Navigation size={16}/> Route-based delivery</span><span><Activity size={16}/> Delivery updates</span></div>
+      </div>
+      <div className="hero-art yoya-hero-art" aria-label="Illustration of a YOYA delivery package travelling across the city">
+        <div className="yoya-art-orbit orbit-one"/><div className="yoya-art-orbit orbit-two"/>
+        <div className="yoya-art-route"><span/><span/><span/><span/></div>
+        <div className="yoya-art-city city-back"><i/><i/><i/><i/><i/></div>
+        <div className="yoya-art-platform"/>
+        <div className="yoya-art-cube"><div className="cube-top"/><div className="cube-side"/><div className="cube-front"><span>Y</span><small>YOYA</small></div></div>
+        <div className="yoya-art-scooter"><Bike size={57}/></div>
+        <div className="yoya-float-card float-status"><span className="float-check"><CheckCircle2 size={17}/></span><span><b>Delivery confirmed</b><small>We're on the way</small></span></div>
+        <div className="yoya-float-card float-route"><MapPin size={17}/><span><b>Pickup to destination</b><small>One smooth journey</small></span></div>
+        <span className="yoya-art-spark spark-a">✦</span><span className="yoya-art-spark spark-b">✧</span>
+      </div>
+    </section>
+    <section className="landing-band yoya-benefit-band"><div><strong>Buy for me.</strong><span>We source the item you need.</span></div><div><strong>Collect for me.</strong><span>We pick up from another person.</span></div><div><strong>Send it.</strong><span>We take it to its destination.</span></div></section>
+    <section className="landing-section yoya-service-section" id="services">
+      <div className="section-title"><span className="eyebrow-small">ONE PLATFORM. MANY WAYS.</span><h2>Whatever needs moving,<br/>we make it easier.</h2><p>From a hot meal to an important package, start with what you need.</p></div>
+      <div className="category-cards yoya-category-cards">
+        <article className="yoya-service-card service-food"><div className="service-visual"><span className="service-visual-disc"/><ShoppingBag size={42}/><i className="visual-spark">✦</i></div><span className="service-index">01 / BUY & DELIVER</span><h3>Food & everyday shopping</h3><p>Ask YOYA to buy meals, groceries, fruit or something from a local shop.</p></article>
+        <article className="yoya-service-card service-parcel"><div className="service-visual"><span className="service-visual-disc"/><Package size={43}/><i className="visual-spark">✦</i></div><span className="service-index">02 / COLLECT & DELIVER</span><h3>Packages & personal items</h3><p>We collect an item from someone and deliver it to the person you choose.</p></article>
+        <article className="yoya-service-card service-express"><div className="service-visual"><span className="service-visual-disc"/><Truck size={45}/><i className="visual-spark">✦</i></div><span className="service-index">03 / EXPRESS</span><h3>City-to-city delivery</h3><p>Send packages between cities with a dedicated express service.</p></article>
+        <article className="yoya-service-card service-docs"><div className="service-visual"><span className="service-visual-disc"/><FileText size={42}/><i className="visual-spark">✦</i></div><span className="service-index">04 / HANDLE WITH CARE</span><h3>Documents & essentials</h3><p>Move letters, forgotten items and other important everyday things.</p></article>
+      </div>
+    </section>
+    <section className="process-section yoya-process-section" id="process">
+      <div className="section-title"><span className="eyebrow-small">SIMPLE FROM THE START</span><h2>Four steps. We'll take it from here.</h2><p>Clear communication from your first request to final handover.</p></div>
+      <div className="process-grid yoya-process-grid">
+        <article><b>01</b><span><ClipboardList/></span><h3>Tell us what you need</h3><p>Describe the item, where to collect it and who should receive it.</p></article>
+        <article><b>02</b><span><CircleDollarSign/></span><h3>Review your quotation</h3><p>YOYA confirms the details and sends the price before you pay.</p></article>
+        <article><b>03</b><span><Bike/></span><h3>We arrange the delivery</h3><p>Our team coordinates the purchase or collection and assigns an agent.</p></article>
+        <article><b>04</b><span><Navigation/></span><h3>Follow the progress</h3><p>See delivery updates and stay connected with the YOYA team.</p></article>
+      </div>
+    </section>
+    <section className="yoya-business-section" id="business"><div className="business-visual"><div className="business-visual-glow"/><div className="business-visual-box"><Package size={58}/></div><div className="business-visual-card"><Activity size={17}/><span><b>More reach for your business</b><small>Local deliveries, coordinated simply</small></span></div></div><div className="business-copy"><span className="eyebrow-small">FOR LOCAL BUSINESSES</span><h2>Spend more time serving customers.</h2><p>YOYA can help restaurants, shops and growing businesses coordinate local orders and deliveries without building their own delivery fleet.</p><button className="btn-primary" onClick={onSignup}>Get started with YOYA <ArrowRight size={16}/></button></div></section>
+    <section className="landing-bottom yoya-final-cta" id="about"><div><span className="eyebrow-small">YOYA DELIVERY</span><h2>Your day moves better<br/>when delivery is simple.</h2><p>One request. A clear plan. A reliable handover.</p></div><button className="btn-primary" onClick={onSignup}>Start a request <ArrowRight size={16}/></button></section>
+    <footer className="landing-footer yoya-footer"><a className="brand-lockup" href="#home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><span>Local delivery, made simple.</span><span>© {new Date().getFullYear()} YOYA Delivery</span></footer>
+  </div>
 }
-
 function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabled, busy }: any) {
   const active = orders.filter((o: Order) => !['delivered','cancelled'].includes(o.status))
   const categories = [
