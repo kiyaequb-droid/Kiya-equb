@@ -237,7 +237,7 @@ function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_orders' }, () => refresh(role, session.user.id).catch(() => {}))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'yoya_chat_messages' }, () => refresh(role, session.user.id).catch(() => {}))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'yoya_service_requests' }, () => refresh(role, session.user.id).catch(() => {}))
-    if (role === 'admin') {
+    if (role === 'admin' || role === 'agent') {
       channel
         .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
@@ -260,6 +260,7 @@ function App() {
             order_id: order.id, agent_id: session.user.id, lat: p.coords.latitude, lng: p.coords.longitude,
             accuracy_m: p.coords.accuracy, heading: p.coords.heading, speed_mps: p.coords.speed, updated_at: new Date().toISOString()
           })
+          setLocations(current=>({...current,[order.id]:{...current[order.id],agent:{lat:p.coords.latitude,lng:p.coords.longitude,accuracy_m:p.coords.accuracy,updated_at:new Date().toISOString()}}}))
         }
       }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 })
     }
