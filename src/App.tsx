@@ -487,7 +487,7 @@ function App() {
         <div className="workspace">
           <aside className={mobileNav ? 'sidebar sidebar-open' : 'sidebar'}>
             <a className="brand-lockup" href="/" onClick={e => { e.preventDefault(); setPage('overview') }}><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a>
-            <div className="workspace-label">{role === 'admin' ? 'CONTROL CENTRE' : role === 'agent' ? 'FIELD OPERATIONS' : 'CUSTOMER PORTAL'}</div>
+            <div className="workspace-label">{role === 'admin' ? 'CONTROL CENTRE' : 'CUSTOMER PORTAL'}</div>
             <nav className="side-nav">{navItems.map(({ id, label, icon: Icon }) => <button key={id} className={page === id ? 'side-link active' : 'side-link'} onClick={() => { setPage(id); setMobileNav(false) }}><Icon size={17}/>{label}{id === 'payments' && orders.some(o => o.payment_status === 'submitted') && <span className="nav-count">{orders.filter(o => o.payment_status === 'submitted').length}</span>}</button>)}</nav>
             <div className="sidebar-bottom"><div className="profile-mini"><span className="avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span><span><b>{profileName}</b><small>{role}</small></span></div><button className="side-link signout" onClick={signOut}><LogOut size={16}/> Sign out</button></div>
           </aside>
@@ -521,8 +521,6 @@ function App() {
               {role === 'admin' && page === 'tracking' && <LiveTracking orders={orders.filter(o => ['assigned','agent_en_route_pickup','picked_up','in_transit'].includes(o.status))} agents={agents} locations={locations}/>}
               {role === 'admin' && page === 'settings' && <SettingsPanel settings={settings} setSettings={setSettings} onSave={saveSettings} busy={busy}/>}
               {role === 'admin' && page === 'chat' && <AdminChatPanel messages={chatMessages} selectedCustomer={chatRecipientId} setSelectedCustomer={setChatRecipientId} draft={chatDraft} setDraft={setChatDraft} onSend={sendChatMessage} busy={busy}/>}
-              {role === 'agent' && page === 'overview' && <AgentJobs orders={orders} locations={locations} onStatus={updateAgentStatus} busy={busy}/>}
-              {role === 'agent' && page === 'tracking' && <AgentTracking orders={orders} locations={locations} />}
             </div>
             <footer className="workspace-footer"><span>© {new Date().getFullYear()} YOYA Delivery</span><span><span className="online-dot"/> Connected to YOYA services</span></footer>
           </section>
