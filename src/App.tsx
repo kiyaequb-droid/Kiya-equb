@@ -236,7 +236,7 @@ function App() {
           </form>
           {verificationPending && <button className="back-to-signin resend-code" onClick={() => void resendCode()} disabled={loading}>ኮዱ አልደረሰዎትም? እንደገና ላክ</button>}
           {mode === 'reset' && <button className="back-to-signin" onClick={() => switchMode('signin')} type="button">ወደ መግቢያ ተመለስ</button>}
-          <p className="legal-note"><ShieldCheck size={14}/> መለያዎ በSupabase የደህንነት ስርዓት ይጠበቃል።</p>
+          <p className="legal-note"><ShieldCheck size={14}/> የመለያዎ ደህንነት በጥንቃቄ ይጠበቃል።</p>
         </section>
       </div>
       <footer className="auth-footer"><span>© 2026 ኪያ እቁብ</span><span>አንድነት ጥንካሬያችን ነው።</span><span>ብር · ኢትዮጵያ</span></footer>
