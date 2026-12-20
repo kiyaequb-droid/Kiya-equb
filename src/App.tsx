@@ -537,7 +537,7 @@ function App() {
 function Landing({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
   return <div className="landing-shell yoya-landing">
     <header className="landing-nav">
-      <a className="brand-lockup yoya-brand-enter" href="#home" aria-label="YOYA Delivery home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a>
+      <a className="brand-lockup yoya-brand-enter" href="#home" aria-label="YOYA Delivery home"><span className="brand-truck-mark"><Truck size={27} strokeWidth={2.4}/></span><span className="brand-word yoya-word-reveal">YOYA<span>DELIVERY</span></span></a>
       <nav aria-label="Main navigation"><a href="#services">Services</a><a href="#process">How it works</a><a href="#business">Business</a><a href="#about">About YOYA</a></nav>
       <div className="landing-nav-actions"><button className="btn-quiet" onClick={onLogin}>Log in</button><button className="btn-primary btn-small" onClick={onSignup}>Get started <ArrowRight size={15}/></button></div>
     </header>
@@ -582,7 +582,7 @@ function Landing({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => v
     </section>
     <section className="yoya-business-section" id="business"><div className="business-visual"><div className="business-visual-glow"/><div className="business-visual-box"><Package size={58}/></div><div className="business-visual-card"><Activity size={17}/><span><b>More reach for your business</b><small>Local deliveries, coordinated simply</small></span></div></div><div className="business-copy"><span className="eyebrow-small">FOR LOCAL BUSINESSES</span><h2>Spend more time serving customers.</h2><p>YOYA can help restaurants, shops and growing businesses coordinate local orders and deliveries without building their own delivery fleet.</p><button className="btn-primary" onClick={onSignup}>Get started with YOYA <ArrowRight size={16}/></button></div></section>
     <section className="landing-bottom yoya-final-cta" id="about"><div><span className="eyebrow-small">YOYA DELIVERY</span><h2>Your day moves better<br/>when delivery is simple.</h2><p>One request. A clear plan. A reliable handover.</p></div><button className="btn-primary" onClick={onSignup}>Start a request <ArrowRight size={16}/></button></section>
-    <footer className="landing-footer yoya-footer"><a className="brand-lockup" href="#home"><span className="brand-symbol">Y</span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><span>Local delivery, made simple.</span><span>© {new Date().getFullYear()} YOYA Delivery</span></footer>
+    <footer className="landing-footer yoya-footer"><a className="brand-lockup" href="#home"><span className="brand-truck-mark"><Truck size={24} strokeWidth={2.4}/></span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><span>Local delivery, made simple.</span><span>© {new Date().getFullYear()} YOYA Delivery</span></footer>
   </div>
 }
 function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabled, busy }: any) {
