@@ -869,3 +869,12 @@
 .payment-submit:disabled{opacity:.45;cursor:not-allowed}
 .payment-upload-area>small{color:#aebbc7;font-size:11px;line-height:1.5}
 @media(max-width:600px){.payment-checkout-top{padding:20px 17px 17px}.payment-checkout-top h3{font-size:19px}.payment-breakdown{padding:16px 17px 13px}.payment-bank-details{margin:0 17px 16px;padding:14px}.payment-upload-area{padding:0 17px 18px}.payment-pay-now strong{font-size:20px}.payment-file-label{flex-wrap:wrap}.payment-file-label input{max-width:145px}}
+
+
+/* Clear, accessible receipt selection and upload feedback */
+.payment-file-label{position:relative;overflow:hidden;justify-content:flex-start;min-height:54px;background:rgba(255,255,255,.035)}
+.payment-file-label>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.payment-file-input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;opacity:0!important;cursor:pointer!important}
+.payment-selected-file{color:#b7d9c3!important}
+.payment-upload-status{padding:8px 10px;border:1px solid rgba(240,209,126,.28);border-radius:9px;background:rgba(240,209,126,.08);color:#f3d994!important}
+.payment-submit:disabled{opacity:.42;cursor:not-allowed}
