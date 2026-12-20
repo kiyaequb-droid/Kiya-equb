@@ -182,19 +182,25 @@ function App() {
     Object.values(customerWatchers.current).forEach(id => navigator.geolocation?.clearWatch(id))
   }, [])
 
+  const activeAgentOrders = useMemo(() => orders.filter(o => ['assigned','agent_en_route_pickup','picked_up','in_transit'].includes(o.status)), [orders])
+  const activeAgentOrderIds = activeAgentOrders.map(o => o.id).sort().join(',')
+
   useEffect(() => {
     if (!session?.user.id) return
     const channel = supabase.channel('yoya-dashboard-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_orders' }, () => refresh(role, session.user.id).catch(() => {}))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
-      .subscribe()
+    if (role === 'admin') {
+      channel
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
+    }
+    channel.subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [session?.user.id, role, refresh])
 
   useEffect(() => {
     if (!session?.user.id || role !== 'agent') return
-    const active = orders.filter(o => ['assigned','agent_en_route_pickup','picked_up','in_transit'].includes(o.status))
+    const active = activeAgentOrders
     if (!active.length || !('geolocation' in navigator)) return
     let watchId: number | undefined
     let mounted = true
@@ -211,7 +217,7 @@ function App() {
     }
     begin()
     return () => { mounted = false; if (watchId !== undefined) navigator.geolocation.clearWatch(watchId) }
-  }, [session?.user.id, role, orders])
+  }, [session?.user.id, role, activeAgentOrderIds])
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setAuthBusy(true); setError(''); setNotice('')
