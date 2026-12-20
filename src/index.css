@@ -404,3 +404,104 @@
 @keyframes yoyaWordReveal{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-8px)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0)}}
 @media(max-width:760px){.yoya-landing .landing-nav{background:rgba(17,29,50,.98)}.yoya-landing .landing-hero{background:radial-gradient(ellipse at 70% 76%,#304563 0%,#1d304c 28%,transparent 62%),linear-gradient(120deg,#111d32,#172943)}.yoya-landing .yoya-hero-art{min-height:300px}.yoya-landing .yoya-hero-art:before{width:270px;height:270px}.yoya-landing .yoya-art-scooter{width:82px;height:82px}.yoya-landing .yoya-art-scooter svg{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.yoya-landing .brand-truck-mark,.yoya-landing .yoya-word-reveal{animation:none!important;clip-path:none!important}}
+
+
+/* YOYA landing readability pass: keep all copy upright, horizontal and easy to scan. */
+.yoya-landing,
+.yoya-landing *:not(svg):not(path):not(i) {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+.yoya-landing .landing-nav,
+.yoya-landing .landing-nav nav,
+.yoya-landing .landing-nav-actions,
+.yoya-landing .brand-lockup,
+.yoya-landing .hero-copy,
+.yoya-landing .hero-cta,
+.yoya-landing .hero-proof,
+.yoya-landing .yoya-benefit-band,
+.yoya-landing .section-title,
+.yoya-landing .yoya-category-cards,
+.yoya-landing .yoya-process-grid,
+.yoya-landing .yoya-business-section,
+.yoya-landing .business-copy,
+.yoya-landing .landing-bottom,
+.yoya-landing .landing-footer {
+  direction: ltr;
+  text-align: left;
+}
+.yoya-landing .brand-word,
+.yoya-landing .brand-word > span,
+.yoya-landing .hero-copy h1,
+.yoya-landing .hero-copy p,
+.yoya-landing .yoya-benefit-band strong,
+.yoya-landing .yoya-benefit-band span,
+.yoya-landing .section-title h2,
+.yoya-landing .section-title p,
+.yoya-landing .yoya-service-card h3,
+.yoya-landing .yoya-service-card p,
+.yoya-landing .yoya-process-grid h3,
+.yoya-landing .yoya-process-grid p,
+.yoya-landing .business-copy h2,
+.yoya-landing .business-copy p,
+.yoya-landing .landing-bottom h2,
+.yoya-landing .landing-bottom p {
+  transform: none;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.5;
+}
+.yoya-landing .brand-word { display:flex; align-items:baseline; gap:7px; line-height:1.1; }
+.yoya-landing .brand-word > span { margin:0; font-size:.58em; letter-spacing:1.8px; }
+.yoya-landing .landing-hero { align-items:center; }
+.yoya-landing .hero-copy { width:100%; max-width:600px; }
+.yoya-landing .hero-copy h1 { max-width:640px; margin:20px 0 16px; line-height:1.12; }
+.yoya-landing .hero-copy > p { line-height:1.75; }
+.yoya-landing .hero-cta { flex-wrap:wrap; }
+.yoya-landing .hero-proof { line-height:1.4; }
+.yoya-landing .yoya-benefit-band { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+.yoya-landing .yoya-benefit-band > div { min-width:0; }
+.yoya-landing .yoya-benefit-band strong { display:block; font-size:14px; }
+.yoya-landing .yoya-benefit-band span { display:block; font-size:11px; }
+.yoya-landing .section-title { max-width:760px; }
+.yoya-landing .section-title h2 { line-height:1.18; }
+.yoya-landing .yoya-service-card { min-width:0; }
+.yoya-landing .yoya-service-card h3 { line-height:1.3; }
+.yoya-landing .yoya-service-card p,
+.yoya-landing .yoya-process-grid p,
+.yoya-landing .business-copy p { line-height:1.7; }
+.yoya-landing .yoya-process-grid article { min-width:0; }
+.yoya-landing .landing-bottom { display:flex; flex-direction:row; align-items:center; justify-content:space-between; }
+.yoya-landing .landing-footer { display:flex; flex-direction:row; align-items:center; justify-content:space-between; }
+@media (max-width:760px) {
+  .yoya-landing .landing-nav { min-height:68px; height:auto; }
+  .yoya-landing .brand-lockup { gap:8px; }
+  .yoya-landing .brand-word { display:flex; flex-wrap:wrap; gap:5px; font-size:15px; }
+  .yoya-landing .brand-word > span { font-size:9px; letter-spacing:1.3px; }
+  .yoya-landing .landing-hero { grid-template-columns:minmax(0,1fr); padding:48px 21px 30px; }
+  .yoya-landing .hero-copy h1 { font-size:clamp(35px,8.8vw,48px); letter-spacing:-1.6px; line-height:1.13; }
+  .yoya-landing .hero-copy > p { max-width:100%; font-size:13px; }
+  .yoya-landing .hero-cta { align-items:flex-start; gap:12px; }
+  .yoya-landing .hero-proof { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+  .yoya-landing .yoya-benefit-band { grid-template-columns:1fr; gap:13px; }
+  .yoya-landing .yoya-benefit-band > div { border-right:0; border-bottom:1px solid #ffffff1c; padding:0 0 12px; }
+  .yoya-landing .yoya-benefit-band > div:last-child { border:0; padding-bottom:0; }
+  .yoya-landing .section-title { margin-bottom:24px; }
+  .yoya-landing .section-title h2 { font-size:clamp(27px,7vw,34px); }
+  .yoya-landing .yoya-category-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .yoya-landing .yoya-service-card { min-height:245px; }
+  .yoya-landing .yoya-service-card h3 { font-size:13px; }
+  .yoya-landing .yoya-service-card p { font-size:11px; }
+  .yoya-landing .yoya-process-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .yoya-landing .yoya-process-grid article { min-height:190px; }
+  .yoya-landing .yoya-business-section { grid-template-columns:1fr; }
+  .yoya-landing .landing-bottom { flex-direction:column; align-items:flex-start; }
+  .yoya-landing .landing-footer { flex-direction:column; align-items:flex-start; gap:12px; }
+}
+@media (max-width:390px) {
+  .yoya-landing .yoya-category-cards,
+  .yoya-landing .yoya-process-grid { grid-template-columns:1fr; }
+  .yoya-landing .yoya-service-card { min-height:unset; }
+  .yoya-landing .yoya-process-grid article { min-height:unset; }
+}
