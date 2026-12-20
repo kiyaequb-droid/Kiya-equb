@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownLeft, ArrowRight, Bike, Check, CheckCircle2, ChevronDown, CircleDollarSign,
   Clock3, FileText, LayoutDashboard, LogOut, MapPin, Menu, Package, Plus, RefreshCw, Route,
@@ -89,6 +89,7 @@ function App() {
   const [receiptUrls, setReceiptUrls] = useState<Record<string, string>>({})
   const [profileName, setProfileName] = useState('')
   const [liveEnabled, setLiveEnabled] = useState<Record<string, boolean>>({})
+  const customerWatchers = useRef<Record<string, number>>({})
 
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 4200) }
 
@@ -176,6 +177,10 @@ function App() {
     if (!session?.user.id) return
     refresh(role, session.user.id).catch(e => notify(e.message || 'Could not load your dashboard.'))
   }, [session?.user.id, role, refresh])
+
+  useEffect(() => () => {
+    Object.values(customerWatchers.current).forEach(id => navigator.geolocation?.clearWatch(id))
+  }, [])
 
   useEffect(() => {
     if (!session?.user.id) return
@@ -342,21 +347,23 @@ function App() {
     setBusy('live-' + order.id)
     try {
       if (!enabled) {
+        const watcher = customerWatchers.current[order.id]
+        if (watcher !== undefined) navigator.geolocation.clearWatch(watcher)
+        delete customerWatchers.current[order.id]
         const { error: e } = await supabase.from('customer_live_locations').update({ sharing: false, updated_at: new Date().toISOString() }).eq('order_id', order.id)
         if (e) throw e
         setLiveEnabled(v => ({ ...v, [order.id]: false })); notify('Live location sharing stopped.')
         return
       }
+      if (customerWatchers.current[order.id] !== undefined) navigator.geolocation.clearWatch(customerWatchers.current[order.id])
       const p = await getPosition()
       const { error: e } = await supabase.from('customer_live_locations').upsert({ order_id: order.id, customer_id: session.user.id, lat: p.lat, lng: p.lng, accuracy_m: p.accuracy, sharing: true, updated_at: new Date().toISOString() })
       if (e) throw e
-      setLiveEnabled(v => ({ ...v, [order.id]: true })); notify('Your current live location is shared for this delivery.')
-      let watch: number | undefined
-      watch = navigator.geolocation.watchPosition(async pos => {
+      const watcher = navigator.geolocation.watchPosition(async pos => {
         await supabase.from('customer_live_locations').upsert({ order_id: order.id, customer_id: session.user.id, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy_m: pos.coords.accuracy, sharing: true, updated_at: new Date().toISOString() })
-      }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 })
-      // Browser watch is intentionally limited to this page session; stop control is provided by the UI state.
-      window.addEventListener('beforeunload', () => { if (watch !== undefined) navigator.geolocation.clearWatch(watch) }, { once: true })
+      }, () => notify('Live GPS update paused. Check location permission and connection.'), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 })
+      customerWatchers.current[order.id] = watcher
+      setLiveEnabled(v => ({ ...v, [order.id]: true })); notify('Live location sharing is active for this delivery.')
     } catch (e) { notify(e instanceof Error ? e.message : 'Could not share live location.') }
     finally { setBusy('') }
   }
