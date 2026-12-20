@@ -768,7 +768,7 @@ function PaymentCheckout({order:o,settings,onUpload,busy,mode='deposit'}:any){
   const delivery=Math.max(0,Number(o.total_price_etb||0)-upfront)
   const isBalance=mode==='balance'
   const hasProduct=Number(o.product_price_etb||0)>0
-  const paymentUnavailable=!settings?.bank_name?.trim()||!settings?.account_name?.trim()||!settings?.account_number||!/^[0-9]{6,}$/.test(String(settings.account_number).replace(/\\s/g,''))||/demo|test/i.test([settings?.bank_name,settings?.account_name].join(' '))||/^0+$/.test(String(settings?.account_number||''))
+  const paymentUnavailable=!settings?.bank_name?.trim()||!settings?.account_name?.trim()||!settings?.account_number||!/^[0-9]{6,}$/.test(String(settings.account_number).replace(/\s/g,''))||/demo|test/i.test([settings?.bank_name,settings?.account_name].join(' '))||/^0+$/.test(String(settings?.account_number||''))
   const copy=async(label:string,value:string)=>{try{await navigator.clipboard.writeText(value);setCopied(label);window.setTimeout(()=>setCopied(''),1800)}catch{setCopied('Copy unavailable')}}
   const submitReceipt=async()=>{if(!file||paymentUnavailable||busy==='receipt-'+o.id)return;setUploadMessage('Uploading receipt…');const ok=await onUpload(o,file,isBalance);if(!ok)setUploadMessage('Upload did not complete. Check the error message and try again.')}
   return <section className="payment-checkout">
