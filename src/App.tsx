@@ -634,7 +634,7 @@ function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabl
     {orders.length ? <div className="order-cards">{orders.slice(0,4).map((o:Order)=><OrderCard key={o.id} order={o} role="customer" onLive={onLive} liveEnabled={liveEnabled} busy={busy}/>)}</div> : <EmptyState icon={Package} title="No deliveries yet" text="Your delivery requests will appear here." action="Request your first service" onClick={onNew}/>}
   </>
 }
-function ChatComposer({draft,setDraft,imageFile,setImageFile,onSend,busy,placeholder='Write a message…',admin=false}:any) {
+function ChatComposer({draft,setDraft,imageFile,setImageFile,onSend,busy,placeholder='Write a message…'}:any) {
   const previewUrl = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : '', [imageFile])
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
   return <div className="yoya-chat-composer-wrap">
