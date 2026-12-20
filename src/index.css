@@ -505,3 +505,151 @@
   .yoya-landing .yoya-service-card { min-height:unset; }
   .yoya-landing .yoya-process-grid article { min-height:unset; }
 }
+
+
+/* YOYA sign-in / sign-up: matching midnight navy, warm white and dimensional orange. */
+.yoya-auth-backdrop {
+  z-index: 50;
+  padding: 24px;
+  background: #081323d9;
+  backdrop-filter: blur(12px);
+}
+.yoya-auth-modal {
+  display: grid;
+  grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+  width: min(900px,100%);
+  min-height: 570px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 32px 100px #02091480, 0 5px 0 #0a1728;
+}
+.yoya-auth-modal .auth-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 35px 34px 30px;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(ellipse at 72% 52%,#2b4567 0%,#1c304c 35%,transparent 70%),linear-gradient(145deg,#111d32,#172943);
+}
+.yoya-auth-modal .auth-visual .brand-lockup { position:relative; z-index:2; color:#fff; }
+.yoya-auth-modal .brand-truck-mark {
+  display:grid; place-items:center; width:40px; height:40px; flex:none;
+  border-radius:12px; color:#fff;
+  background:linear-gradient(145deg,#ff986e,#e9562a);
+  box-shadow:0 4px 0 #a83e21,0 9px 18px #050d1d70;
+  animation:yoyaTruckArrive .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.yoya-auth-modal .brand-word { display:flex; align-items:baseline; gap:7px; color:#fff; }
+.yoya-auth-modal .brand-word span { margin:0; color:#ff986e; font-size:.58em; letter-spacing:1.8px; }
+.yoya-auth-modal .auth-visual-kicker {
+  position:relative; z-index:2; margin-top:65px;
+  color:#ff9a76; font-size:9px; font-weight:800; letter-spacing:2px;
+}
+.yoya-auth-modal .auth-visual h2 {
+  position:relative; z-index:2; margin:17px 0 12px;
+  color:#fff; font:800 clamp(31px,4vw,43px)/1.12 Manrope,sans-serif;
+  letter-spacing:-1.7px;
+}
+.yoya-auth-modal .auth-visual>p {
+  position:relative; z-index:2; max-width:300px; margin:0;
+  color:#c1ccda; font-size:12px; line-height:1.8;
+}
+.yoya-auth-modal .auth-visual-art {
+  position:relative; display:grid; place-items:center;
+  width:100%; min-height:175px; margin:12px 0 4px;
+}
+.yoya-auth-modal .auth-orbit {
+  position:absolute; width:210px; height:105px; border:1px solid #8da7c35c;
+  border-radius:50%;
+}
+.yoya-auth-modal .auth-orbit-one { transform:rotate(-24deg); }
+.yoya-auth-modal .auth-orbit-two { transform:rotate(48deg); width:170px; height:135px; }
+.yoya-auth-modal .auth-cube {
+  position:relative; z-index:1; display:grid; place-items:center;
+  width:105px; height:100px; border:1px solid #ffc18c;
+  border-radius:19px; color:#7e4c2b;
+  background:linear-gradient(145deg,#ffe0b6,#d99459);
+  box-shadow:12px 16px 25px #030b1c70,inset 7px 7px 12px #fff8;
+  transform:rotate(-8deg);
+}
+.yoya-auth-modal .auth-truck,.yoya-auth-modal .auth-art-pin {
+  position:absolute; z-index:2; display:grid; place-items:center;
+  border:1px solid #ffffff2c; color:#fff;
+  background:linear-gradient(145deg,#ff986e,#e9562a);
+  box-shadow:0 9px 20px #020a1b70;
+}
+.yoya-auth-modal .auth-truck { right:12%; bottom:20px; width:62px; height:58px; border-radius:17px; transform:rotate(6deg); }
+.yoya-auth-modal .auth-art-pin { left:13%; top:24px; width:39px; height:39px; border-radius:12px; }
+.yoya-auth-modal .auth-visual>small { position:relative; z-index:2; color:#9eafc2; font-size:9px; line-height:1.5; }
+.yoya-auth-modal .auth-form-side {
+  position:relative; display:flex; flex-direction:column; justify-content:center;
+  min-width:0; padding:55px clamp(28px,5vw,58px) 38px;
+  background:linear-gradient(145deg,#fff,#f6f8fb);
+}
+.yoya-auth-modal .modal-close {
+  top:19px; right:19px; width:36px; height:36px;
+  border:1px solid #e0e6ee; border-radius:10px;
+  background:linear-gradient(145deg,#fff,#edf1f6); color:#596a7f;
+  box-shadow:0 3px 0 #dce3ec,0 7px 14px #15253a12;
+  transition:transform .18s,box-shadow .18s;
+}
+.yoya-auth-modal .modal-close:hover { transform:translateY(-2px); box-shadow:0 5px 0 #dce3ec,0 10px 18px #15253a18; }
+.yoya-auth-modal .auth-form-side>.eyebrow-small { color:#e65d32; }
+.yoya-auth-modal .auth-form-side h2 {
+  margin:11px 0 6px; color:#14243a;
+  font:800 29px/1.2 Manrope,sans-serif; letter-spacing:-1px;
+}
+.yoya-auth-modal .auth-intro { margin:0; color:#758398; font-size:12px; line-height:1.7; }
+.yoya-auth-modal .auth-form-side form { display:grid; gap:16px; margin-top:27px; }
+.yoya-auth-modal .auth-form-side label { display:grid; gap:8px; color:#35465d; font-size:11px; font-weight:750; }
+.yoya-auth-modal .auth-form-side input {
+  width:100%; height:48px; padding:0 14px; border:1px solid #dce3ec;
+  border-radius:10px; outline:none; background:#fff; color:#17283d;
+  font:500 13px Manrope,sans-serif;
+  box-shadow:inset 0 1px 2px #17283d08,0 2px 0 #e8edf3;
+  transition:border-color .18s,box-shadow .18s;
+}
+.yoya-auth-modal .auth-form-side input:focus {
+  border-color:#ed784f; box-shadow:0 0 0 3px #f47b5220,0 2px 0 #e8edf3;
+}
+.yoya-auth-modal .auth-form-side .btn-primary {
+  min-height:48px; justify-content:center; border-radius:10px;
+  background:linear-gradient(145deg,#ff8b5d,#e6532b);
+  color:#fff; box-shadow:0 4px 0 #b94424,0 9px 18px #c74e2a2c;
+  font-size:12px; font-weight:800; transition:transform .18s,box-shadow .18s,filter .18s;
+}
+.yoya-auth-modal .auth-form-side .btn-primary:hover {
+  transform:translateY(-2px); filter:brightness(1.04);
+  box-shadow:0 6px 0 #b94424,0 13px 22px #c74e2a35;
+}
+.yoya-auth-modal .auth-form-side .btn-primary:active {
+  transform:translateY(2px); box-shadow:0 1px 0 #b94424,0 3px 8px #c74e2a20;
+}
+.yoya-auth-modal .auth-switch { margin:22px 0 0!important; color:#78869a; font-size:11px!important; }
+.yoya-auth-modal .auth-switch button { color:#e65d32; font-size:11px; }
+.yoya-auth-modal .auth-legal { margin:20px 0 0; color:#9aa5b3; font-size:9px; line-height:1.6; text-align:center; }
+.yoya-auth-modal .auth-error,.yoya-auth-modal .auth-notice { font-size:11px!important; border-radius:9px; }
+@media(max-width:680px) {
+  .yoya-auth-backdrop { padding:12px; align-items:start; overflow-y:auto; }
+  .yoya-auth-modal { grid-template-columns:1fr; width:min(460px,100%); min-height:unset; margin:auto; border-radius:18px; }
+  .yoya-auth-modal .auth-visual { min-height:190px; padding:22px 23px 18px; }
+  .yoya-auth-modal .auth-visual-kicker { margin-top:25px; font-size:8px; }
+  .yoya-auth-modal .auth-visual h2 { margin:9px 0 6px; font-size:29px; }
+  .yoya-auth-modal .auth-visual>p { max-width:310px; font-size:11px; }
+  .yoya-auth-modal .auth-visual-art { position:absolute; right:-36px; bottom:-25px; width:185px; min-height:145px; margin:0; opacity:.72; transform:scale(.78); }
+  .yoya-auth-modal .auth-visual>small { display:none; }
+  .yoya-auth-modal .auth-form-side { padding:29px 23px 24px; }
+  .yoya-auth-modal .auth-form-side h2 { font-size:25px; }
+  .yoya-auth-modal .auth-form-side form { margin-top:20px; gap:13px; }
+  .yoya-auth-modal .auth-form-side input { height:45px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .yoya-auth-modal .brand-truck-mark { animation:none; }
+  .yoya-auth-modal .modal-close,.yoya-auth-modal .btn-primary { transition:none; }
+}
