@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck } from 'lucide-react'
+import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck, Users, Clock3, LayoutDashboard, History, UserRound } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import type { Session } from '@supabase/supabase-js'
 
