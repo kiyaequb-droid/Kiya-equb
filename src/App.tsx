@@ -1,9 +1,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity, ArrowRight, Bike, Check, CheckCircle2, ChevronDown, CircleDollarSign,
+  Activity, ArrowRight, Bike, Check, CheckCircle2, ChevronDown, CircleDollarSign, ClipboardList,
   Clock3, FileText, LayoutDashboard, LogOut, MapPin, Menu, Package, Plus, RefreshCw, Route,
   Settings, ShieldCheck, ShoppingBag, ShoppingBasket, Truck, Upload, UserPlus, Users, Wallet,
-  X, Navigation, LocateFixed, AlertTriangle, ExternalLink, Eye, Search, ClipboardList, MessageCircle, Send, UserCircle, Store, Languages
+  X, Navigation, AlertTriangle, ExternalLink, Eye, Search, ClipboardList, MessageCircle, Send, UserCircle, Store, Languages
 } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
@@ -21,14 +21,6 @@ type Agent = { user_id: string; display_name: string | null; phone: string | nul
 type Settings = { base_fee_etb: number | null; rate_per_km_etb: number | null; bank_name: string | null; account_name: string | null; account_number: string | null }
 type Stats = { total_users: number; total_agents: number; total_deliveries: number; awaiting_payment: number; awaiting_assignment: number; active_deliveries: number; completed_deliveries: number }
 
-const categories = [
-  { name: 'Package', icon: Package, detail: 'Parcels, boxes and personal items' },
-  { name: 'Document', icon: FileText, detail: 'Letters, files and important papers' },
-  { name: 'Food', icon: ShoppingBag, detail: 'Meals and restaurant orders' },
-  { name: 'Groceries', icon: ShoppingBasket, detail: 'Daily essentials and shopping' },
-  { name: 'Shopping', icon: Wallet, detail: 'Items collected from local shops' },
-  { name: 'Other', icon: Truck, detail: 'Other items you need moved' },
-]
 const statusLabel: Record<string, string> = {
   awaiting_payment: 'Awaiting payment', payment_submitted: 'Payment under review', payment_rejected: 'Payment rejected',
   paid: 'Paid · awaiting assignment', assigned: 'Agent assigned', agent_en_route_pickup: 'Agent heading to pickup',
