@@ -767,3 +767,10 @@
   .driver-map-plane,.driver-sheet,.driver-agent-marker,.driver-main-action{transition:none}
   .driver-pin-pulse{animation:none}
 }
+
+
+/* Customer request location sharing */
+.location-entry{display:grid;gap:9px;align-content:start}
+.location-entry>label{display:grid;gap:7px}
+.share-exact-location{justify-self:start;min-height:42px;display:inline-flex;align-items:center;gap:8px}
+.location-confirmation{display:flex;align-items:center;gap:6px;color:#1b6b4a;font-size:11px;font-weight:700}
