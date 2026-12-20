@@ -41,6 +41,11 @@ function App() {
         setSession(data.session)
         setReady(true)
       }
+    }).catch(() => {
+      if (mounted) {
+        setSession(null)
+        setReady(true)
+      }
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
@@ -150,20 +155,30 @@ function App() {
     setLoading(true)
     setError('')
     setMessage('')
-    const { error: resendError } = await supabase.auth.resend({
-      type: 'signup',
-      email: email.trim().toLowerCase(),
-    })
-    setLoading(false)
-    if (resendError) setError(translateAuthError(resendError.message))
-    else setMessage('አዲስ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።')
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase(),
+      })
+      if (resendError) setError(translateAuthError(resendError.message))
+      else setMessage('አዲስ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።')
+    } catch {
+      setError('የኢንተርኔት ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function signOut() {
     setLoading(true)
-    const { error: authError } = await supabase.auth.signOut()
-    setLoading(false)
-    if (authError) setError(translateAuthError(authError.message))
+    try {
+      const { error: authError } = await supabase.auth.signOut()
+      if (authError) setError(translateAuthError(authError.message))
+    } catch {
+      setError('መውጣት አልተሳካም። እባክዎ እንደገና ይሞክሩ።')
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (!ready) return <main className="auth-page"><div className="loading-mark">ኪያ እቁብ</div></main>
