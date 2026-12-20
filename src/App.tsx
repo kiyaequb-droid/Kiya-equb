@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import type { Session } from '@supabase/supabase-js'
 
@@ -9,9 +9,10 @@ const logo = 'https://i.postimg.cc/dQGbM0DR/kiya-equb2.png'
 function translateAuthError(message: string) {
   const value = message.toLowerCase()
   if (value.includes('invalid login credentials')) return 'ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም። እንደገና ይሞክሩ።'
-  if (value.includes('email not confirmed')) return 'እባክዎ በኢሜይልዎ የተላከውን የማረጋገጫ ሊንክ ይጫኑ።'
+  if (value.includes('email not confirmed')) return 'እባክዎ ኢሜይልዎን በስድስት አሃዝ ኮድ ያረጋግጡ።'
   if (value.includes('user already registered')) return 'ይህ ኢሜይል አስቀድሞ ተመዝግቧል። ወደ መለያዎ ይግቡ።'
   if (value.includes('password should be at least')) return 'የይለፍ ቃሉ ቢያንስ 8 ቁምፊዎች መሆን አለበት።'
+  if (value.includes('token') || value.includes('otp') || value.includes('expired')) return 'የማረጋገጫ ኮዱ ትክክል አይደለም ወይም ጊዜው አልፎበታል። እንደገና ይሞክሩ።'
   if (value.includes('rate limit') || value.includes('too many requests')) return 'ብዙ ጊዜ ሞክረዋል። እባክዎ ጥቂት ጊዜ ይጠብቁና እንደገና ይሞክሩ።'
   if (value.includes('network') || value.includes('fetch')) return 'የኢንተርኔት ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።'
   return 'ሂደቱ አልተሳካም። እባክዎ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።'
@@ -24,6 +25,9 @@ function App() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [otp, setOtp] = useState('')
+  const [verificationPending, setVerificationPending] = useState(false)
+  const [memberCode, setMemberCode] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -46,8 +50,28 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    let mounted = true
+    async function loadMemberCode() {
+      if (!session) {
+        setMemberCode('')
+        return
+      }
+      const { data, error: profileError } = await supabase
+        .from('profiles')
+        .select('member_code')
+        .eq('id', session.user.id)
+        .single()
+      if (mounted && !profileError && data?.member_code) setMemberCode(data.member_code)
+    }
+    void loadMemberCode()
+    return () => { mounted = false }
+  }, [session])
+
   function switchMode(next: Mode) {
     setMode(next)
+    setVerificationPending(false)
+    setOtp('')
     setError('')
     setMessage('')
   }
@@ -58,27 +82,38 @@ function App() {
     setMessage('')
     setLoading(true)
     try {
-      if (mode === 'signup') {
+      const cleanEmail = email.trim().toLowerCase()
+      if (verificationPending) {
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: otp.trim(),
+          type: 'signup',
+        })
+        if (verifyError) throw verifyError
+        setVerificationPending(false)
+        setOtp('')
+        setMessage('ኢሜይልዎ ተረጋግጧል። ወደ ኪያ እቁብ እንኳን በደህና መጡ!')
+      } else if (mode === 'signup') {
         const { data, error: authError } = await supabase.auth.signUp({
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password,
-          options: { data: { full_name: fullName.trim() }, emailRedirectTo: window.location.origin },
+          options: { data: { full_name: fullName.trim() } },
         })
         if (authError) throw authError
         if (data.session) {
           setMessage('መለያዎ ተፈጥሯል። ወደ ኪያ እቁብ እንኳን በደህና መጡ።')
         } else {
-          setMessage('ምዝገባዎ ተሳክቷል። እባክዎ ኢሜይልዎን ከፍተው የማረጋገጫ ሊንኩን ይጫኑ፤ ከዚያ ይግቡ።')
-          setMode('signin')
+          setVerificationPending(true)
+          setMessage('የስድስት አሃዝ ማረጋገጫ ኮድ ወደ ኢሜይልዎ ልከናል። ኢሜይልዎን ያረጋግጡና ኮዱን ከታች ያስገቡ።')
         }
       } else if (mode === 'signin') {
         const { error: authError } = await supabase.auth.signInWithPassword({
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password,
         })
         if (authError) throw authError
       } else {
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: window.location.origin,
         })
         if (authError) throw authError
@@ -91,6 +126,19 @@ function App() {
     }
   }
 
+  async function resendCode() {
+    setLoading(true)
+    setError('')
+    setMessage('')
+    const { error: resendError } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+    })
+    setLoading(false)
+    if (resendError) setError(translateAuthError(resendError.message))
+    else setMessage('አዲስ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።')
+  }
+
   async function signOut() {
     setLoading(true)
     const { error: authError } = await supabase.auth.signOut()
@@ -101,19 +149,21 @@ function App() {
   if (!ready) return <main className="auth-page"><div className="loading-mark">ኪያ እቁብ</div></main>
 
   if (session) {
+    const displayName = String(session.user.user_metadata?.full_name || 'የኪያ አባል')
     return (
       <main className="auth-page">
-        <section className="account-card">
-          <a className="brand" href="/"><img src={logo} alt="የኪያ እቁብ አርማ"/><span>ኪያ <b>እቁብ</b></span></a>
+        <header className="auth-header"><a className="brand" href="/"><img src={logo} alt="የኪያ እቁብ አርማ"/><span>ኪያ <b>እቁብ</b></span></a><button className="signout-link" onClick={() => void signOut()} disabled={loading}>ውጣ</button></header>
+        <section className="account-card home-card">
           <div className="success-mark"><ShieldCheck size={28}/></div>
-          <p className="eyebrow">መለያዎ ተረጋግጧል</p>
-          <h1>ወደ <em>ኪያ እቁብ</em> እንኳን በደህና መጡ።</h1>
-          <p className="auth-description">ወደ መለያዎ ገብተዋል። የአባልነት መለያዎ ከመለያዎ ጋር በደህና ተያይዟል።</p>
-          <div className="uid-box"><span>የአባልነት መለያ ቁጥር</span><strong>{session.user.id}</strong></div>
-          <p className="account-note">ይህንን መለያ ቁጥር በጥንቃቄ ይጠብቁ። የኪያ እቁብ መለያዎን ይለያል።</p>
-          <button className="primary-button" onClick={() => void signOut()} disabled={loading}>{loading ? 'እየወጡ ነው…' : 'ውጣ'} <ArrowRight size={17}/></button>
+          <p className="eyebrow">የአባል መነሻ ገጽ</p>
+          <h1>እንኳን ደህና መጡ፣ <em>{displayName}</em></h1>
+          <p className="auth-description">የኪያ እቁብ መለያዎ ንቁ ነው። የአባልነት መለያ ቁጥርዎ ከታች ይታያል።</p>
+          <div className="uid-box"><span>የአባልነት መለያ ቁጥር</span><strong>{memberCode || 'እየተጫነ ነው…'}</strong></div>
+          <p className="account-note">ይህንን አጭር መለያ ቁጥር ለኪያ እቁብ አባልነትዎ ይጠቀሙ። የይለፍ ቃልዎን ከማንም ጋር አያጋሩ።</p>
           {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="primary-button" onClick={() => void signOut()} disabled={loading}>{loading ? 'እየወጡ ነው…' : 'ከመለያ ውጣ'} <ArrowRight size={17}/></button>
         </section>
+        <footer className="auth-footer"><span>© 2026 ኪያ እቁብ</span><span>አንድነት ጥንካሬያችን ነው።</span><span>ብር · ኢትዮጵያ</span></footer>
       </main>
     )
   }
@@ -134,20 +184,26 @@ function App() {
         </section>
         <section className="auth-card">
           <div className="card-heading">
-            <p className="eyebrow">{mode === 'signup' ? 'ይጀምሩ' : mode === 'signin' ? 'እንኳን ተመለሱ' : 'የመለያ መልሶ ማግኛ'}</p>
-            <h2>{mode === 'signup' ? 'አዲስ መለያ ይፍጠሩ' : mode === 'signin' ? 'ወደ ኪያ እቁብ ይግቡ' : 'የይለፍ ቃልዎን ይቀይሩ'}</h2>
-            <p>{mode === 'signup' ? 'በደህንነት የተጠበቀ የአባልነት መለያ በመፍጠር ይቀላቀሉን።' : mode === 'signin' ? 'ወደ መለያዎ ለመግባት መረጃዎን ያስገቡ።' : 'የይለፍ ቃልዎን ለመቀየር ሊንክ ወደ ኢሜይልዎ እንልካለን።'}</p>
+            <p className="eyebrow">{verificationPending ? 'የኢሜይል ማረጋገጫ' : mode === 'signup' ? 'ይጀምሩ' : mode === 'signin' ? 'እንኳን ተመለሱ' : 'የመለያ መልሶ ማግኛ'}</p>
+            <h2>{verificationPending ? 'ኢሜይልዎን ያረጋግጡ' : mode === 'signup' ? 'አዲስ መለያ ይፍጠሩ' : mode === 'signin' ? 'ወደ ኪያ እቁብ ይግቡ' : 'የይለፍ ቃልዎን ይቀይሩ'}</h2>
+            <p>{verificationPending ? 'ወደ ኢሜይልዎ የተላከውን ስድስት አሃዝ ኮድ ከታች ያስገቡ።' : mode === 'signup' ? 'በደህንነት የተጠበቀ የአባልነት መለያ በመፍጠር ይቀላቀሉን።' : mode === 'signin' ? 'ወደ መለያዎ ለመግባት መረጃዎን ያስገቡ።' : 'የይለፍ ቃልዎን ለመቀየር ሊንክ ወደ ኢሜይልዎ እንልካለን።'}</p>
           </div>
-          {mode !== 'reset' && <div className="mode-switch"><button className={mode === 'signup' ? 'active' : ''} onClick={() => switchMode('signup')} type="button">መመዝገቢያ</button><button className={mode === 'signin' ? 'active' : ''} onClick={() => switchMode('signin')} type="button">መግቢያ</button></div>}
+          {!verificationPending && mode !== 'reset' && <div className="mode-switch"><button className={mode === 'signup' ? 'active' : ''} onClick={() => switchMode('signup')} type="button">መመዝገቢያ</button><button className={mode === 'signin' ? 'active' : ''} onClick={() => switchMode('signin')} type="button">መግቢያ</button></div>}
           <form onSubmit={(event) => void handleSubmit(event)} className="auth-form">
-            {mode === 'signup' && <label>ሙሉ ስም<input autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} placeholder="ሙሉ ስምዎን ያስገቡ" minLength={2} maxLength={100} required/></label>}
-            <label>ኢሜይል አድራሻ<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required/></label>
-            {mode !== 'reset' && <label>የይለፍ ቃል<div className="password-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="ቢያንስ 8 ቁምፊዎች" minLength={8} required/><button type="button" className="show-password" aria-label={showPassword ? 'የይለፍ ቃሉን ደብቅ' : 'የይለፍ ቃሉን አሳይ'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>}
-            {mode === 'signin' && <button className="forgot-link" type="button" onClick={() => switchMode('reset')}>የይለፍ ቃልዎን ረሱ?</button>}
+            {verificationPending ? <>
+              <div className="verification-email"><MailCheck size={19}/><span>{email}</span></div>
+              <label>የማረጋገጫ ኮድ<input className="otp-input" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" pattern="[0-9]{6}" minLength={6} maxLength={6} required/></label>
+            </> : <>
+              {mode === 'signup' && <label>ሙሉ ስም<input autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} placeholder="ሙሉ ስምዎን ያስገቡ" minLength={2} maxLength={100} required/></label>}
+              <label>ኢሜይል አድራሻ<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required/></label>
+              {mode !== 'reset' && <label>የይለፍ ቃል<div className="password-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="ቢያንስ 8 ቁምፊዎች" minLength={8} required/><button type="button" className="show-password" aria-label={showPassword ? 'የይለፍ ቃሉን ደብቅ' : 'የይለፍ ቃሉን አሳይ'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>}
+              {mode === 'signin' && <button className="forgot-link" type="button" onClick={() => switchMode('reset')}>የይለፍ ቃልዎን ረሱ?</button>}
+            </>}
             {error && <p className="form-error" role="alert">{error}</p>}
             {message && <p className="form-message" role="status">{message}</p>}
-            <button className="primary-button" type="submit" disabled={loading}>{loading ? 'እባክዎ ይጠብቁ…' : mode === 'signup' ? 'መለያ ይፍጠሩ' : mode === 'signin' ? 'ይግቡ' : 'የማስተካከያ ሊንክ ላክ'} <ArrowRight size={17}/></button>
+            <button className="primary-button" type="submit" disabled={loading}>{loading ? 'እባክዎ ይጠብቁ…' : verificationPending ? 'ኮዱን አረጋግጥ' : mode === 'signup' ? 'መለያ ይፍጠሩ' : mode === 'signin' ? 'ይግቡ' : 'የማስተካከያ ሊንክ ላክ'} <ArrowRight size={17}/></button>
           </form>
+          {verificationPending && <button className="back-to-signin resend-code" onClick={() => void resendCode()} disabled={loading}>ኮዱ አልደረሰዎትም? እንደገና ላክ</button>}
           {mode === 'reset' && <button className="back-to-signin" onClick={() => switchMode('signin')} type="button">ወደ መግቢያ ተመለስ</button>}
           <p className="legal-note"><ShieldCheck size={14}/> መለያዎ በSupabase የደህንነት ስርዓት ይጠበቃል።</p>
         </section>
