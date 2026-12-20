@@ -364,9 +364,13 @@ function App() {
     try {
       const { data, error: insertError } = await supabase.from('yoya_service_requests').insert({customer_id:session.user.id,service_type:serviceType,category,item_description:description.trim(),seller_name:sellerName.trim()||null,seller_phone:sellerPhone.trim()||null,customer_phone:customerPhone.trim(),pickup_lat:null,pickup_lng:null,pickup_accuracy_m:null,pickup_note:pickupInstructions.trim()||null,recipient_name:recipientName.trim(),recipient_phone:recipientPhone.trim(),destination_lat:recipientPoint?.lat??null,destination_lng:recipientPoint?.lng??null,destination_accuracy_m:recipientPoint?.accuracy??null,customer_note:recipientDirections.trim()||null,origin_city:originCity.trim()||null,destination_city:destinationCity.trim()||null}).select('*').single()
       if (insertError) throw insertError
-      setOrderResult({request:data}); setDescription(''); setRecipientName(''); setRecipientPhone(''); setCustomerPhone(''); setSellerName(''); setSellerPhone(''); setPickupInstructions(''); setRecipientDirections(''); setRecipientPoint(null)
+      const details=[`YOYA SERVICE REQUEST #${shortId(data.id)}`,`Service: ${serviceType.replaceAll('_',' ')}`,`Item: ${description.trim()}`,`Seller / pickup: ${sellerName.trim()||'Not provided'}`,`Seller phone: ${sellerPhone.trim()||'Not provided'}`,`Customer phone: ${customerPhone.trim()}`,`Pickup instructions: ${pickupInstructions.trim()||'Not provided'}`,`Recipient: ${recipientName.trim()} · ${recipientPhone.trim()}`,`Delivery directions: ${recipientDirections.trim()||'GPS pin shared'}`,`Destination GPS: ${recipientPoint?`${recipientPoint.lat}, ${recipientPoint.lng} (±${Math.round(recipientPoint.accuracy||0)} m)`:'Not shared'}`]
+      const {error:chatError}=await supabase.from('yoya_chat_messages').insert({customer_id:session.user.id,sender_id:session.user.id,sender_role:'customer',message_type:'system',body:details.join('\\n')})
+      if(chatError)throw chatError
+      if(recipientPoint){const {error:locationError}=await supabase.from('yoya_chat_messages').insert({customer_id:session.user.id,sender_id:session.user.id,sender_role:'customer',message_type:'location',body:'Delivery destination GPS shared with YOYA',latitude:recipientPoint.lat,longitude:recipientPoint.lng,location_accuracy_m:recipientPoint.accuracy||null});if(locationError)throw locationError}
+      setOrderResult(null);setPage('chat');setDescription('');setRecipientName('');setRecipientPhone('');setCustomerPhone('');setSellerName('');setSellerPhone('');setPickupInstructions('');setRecipientDirections('');setRecipientPoint(null)
       await refresh('customer',session.user.id)
-      notify('Request sent. YOYA will confirm details and send a quotation.')
+      notify('Request sent. Details and GPS were sent to YOYA Support Chat.')
     } catch(e){setError(e instanceof Error?e.message:'Could not send your request.')}
     finally{setBusy('')}
   }
