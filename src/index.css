@@ -319,3 +319,88 @@
 @media(max-width:1050px){.yoya-landing .landing-hero{grid-template-columns:1fr 1fr;gap:15px;padding-left:5vw;padding-right:5vw}.yoya-landing .hero-copy h1{font-size:clamp(40px,5vw,58px)}.yoya-landing .yoya-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.yoya-landing .yoya-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.yoya-landing .landing-nav{min-height:70px;padding:0 16px}.yoya-landing .landing-nav nav{display:none}.yoya-landing .brand-symbol{width:36px;height:36px}.yoya-landing .brand-word{font-size:16px}.yoya-landing .landing-nav-actions{gap:5px}.yoya-landing .landing-nav-actions .btn-quiet{padding:8px 10px;font-size:11px}.yoya-landing .landing-nav-actions .btn-primary{padding:10px 12px;font-size:10px}.yoya-landing .landing-hero{grid-template-columns:1fr;gap:0;min-height:unset;padding:55px 22px 32px}.yoya-landing .hero-copy h1{font-size:clamp(39px,10vw,55px);letter-spacing:-2.2px}.yoya-landing .hero-copy>p{font-size:13px}.yoya-landing .hero-proof{gap:11px;margin-top:26px}.yoya-landing .hero-proof span{font-size:9px}.yoya-landing .yoya-hero-art{min-height:330px;margin-top:12px}.yoya-landing .yoya-hero-art:before{width:285px;height:285px}.yoya-landing .yoya-art-cube{left:31%;top:19%;transform:scale(.82)}.yoya-landing .float-status{right:0;top:5%}.yoya-landing .float-route{left:0;bottom:12%}.yoya-landing .yoya-benefit-band{grid-template-columns:1fr;gap:14px;padding:22px}.yoya-landing .yoya-benefit-band>div{padding:0 0 12px;border-right:0;border-bottom:1px solid #ffffff1c}.yoya-landing .yoya-benefit-band>div:last-child{padding:0;border:0}.yoya-landing .landing-section,.yoya-landing .process-section{padding:65px 20px}.yoya-landing .yoya-category-cards{grid-template-columns:1fr 1fr;gap:9px}.yoya-landing .yoya-service-card{min-height:260px;padding:12px;border-radius:13px}.yoya-landing .service-visual{height:112px}.yoya-landing .yoya-service-card h3{font-size:13px}.yoya-landing .yoya-service-card p{font-size:10px}.yoya-landing .yoya-process-grid{grid-template-columns:1fr 1fr;gap:9px}.yoya-landing .yoya-process-grid article{min-height:205px;padding:15px}.yoya-landing .yoya-process-grid h3{font-size:12px}.yoya-landing .yoya-business-section{grid-template-columns:1fr;gap:32px;padding:60px 20px}.yoya-landing .business-visual{min-height:260px}.yoya-landing .landing-bottom{gap:22px;padding:55px 20px}.yoya-landing .landing-footer{flex-wrap:wrap;gap:16px}.yoya-landing .landing-footer>span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.yoya-landing *{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+
+/* YOYA landing: midnight navy identity and restrained dimensional controls. */
+.yoya-landing{--landing-ink:#111d32;--landing-muted:#9eacc0;--landing-accent:#ff7139;--landing-paper:#f4f6fa;background:#f4f6fa;color:#111d32}
+.yoya-landing .landing-nav{min-height:74px;padding-inline:clamp(20px,6vw,88px);background:rgba(17,29,50,.97);border-bottom:1px solid #ffffff16;box-shadow:0 8px 26px #08132620}
+.yoya-landing .brand-lockup{display:inline-flex;align-items:center;gap:10px}
+.yoya-landing .brand-truck-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#fff;background:linear-gradient(145deg,#ff8959,#e95425);box-shadow:0 3px 0 #a83b1b,0 8px 16px #ff713933;animation:yoyaTruckArrive .8s cubic-bezier(.18,.8,.22,1) both}
+.yoya-landing .brand-word{color:#fff;font-size:18px;letter-spacing:-.65px}
+.yoya-landing .brand-word>span{color:#ffad8a;letter-spacing:2.2px}
+.yoya-landing .yoya-word-reveal{animation:yoyaWordReveal .65s .42s ease both}
+.yoya-landing .landing-nav nav a{color:#c0cada;font-size:12px}
+.yoya-landing .landing-nav nav a:hover{color:#ff956d}
+.yoya-landing .landing-nav .btn-quiet{color:#e5eaf2;border-radius:9px;transition:background .2s,transform .2s}
+.yoya-landing .landing-nav .btn-quiet:hover{background:#ffffff12;transform:translateY(-1px)}
+.yoya-landing .btn-primary{min-height:44px;padding:0 18px;border:1px solid #ff956d;border-radius:10px;background:linear-gradient(180deg,#ff8959 0%,#f56635 100%);color:#fff;font-size:12px;font-weight:800;box-shadow:0 3px 0 #b94723,0 7px 15px #a43d2428;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.yoya-landing .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 5px 0 #b94723,0 12px 20px #a43d2435}
+.yoya-landing .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #b94723,0 3px 7px #a43d2425}
+.yoya-landing .landing-nav .btn-small{min-height:38px;padding-inline:15px}
+.yoya-landing .landing-hero{min-height:570px;grid-template-columns:minmax(0,1fr) minmax(360px,.9fr);padding:65px clamp(22px,8vw,120px) 72px;background:radial-gradient(ellipse at 77% 42%,#304563 0%,#1d304c 27%,transparent 58%),linear-gradient(120deg,#111d32 0%,#172943 100%);color:#fff}
+.yoya-landing .landing-hero:before{opacity:.13;background-image:radial-gradient(#d6e0ef 1px,transparent 1px)}
+.yoya-landing .hero-copy .eyebrow-small{color:#ffad8a}
+.yoya-landing .hero-copy .eyebrow-small i{background:#ff7139;box-shadow:0 0 0 5px #ff713928}
+.yoya-landing .hero-copy h1{color:#fff;font-size:clamp(42px,5vw,66px);letter-spacing:-2.8px}
+.yoya-landing .hero-copy h1 em{color:#ff956d}
+.yoya-landing .hero-copy>p{color:#c2ccda;font-size:14px;max-width:490px}
+.yoya-landing .hero-cta{gap:18px}
+.yoya-landing .hero-cta .btn-primary{min-height:46px;padding-inline:19px}
+.yoya-landing .hero-cta .btn-text{color:#e2e8f1;font-size:12px}
+.yoya-landing .hero-proof span{color:#b8c5d6}
+.yoya-landing .hero-proof svg{color:#ff956d}
+.yoya-landing .yoya-hero-art{min-height:420px}
+.yoya-landing .yoya-hero-art:before{width:min(37vw,430px);height:min(37vw,430px);background:linear-gradient(145deg,#314966,#1b2d47);box-shadow:inset 12px 14px 28px #ffffff12,inset -18px -22px 34px #07132655,0 28px 58px #030a163d}
+.yoya-landing .yoya-art-orbit{border-color:#ff9a7045}
+.yoya-landing .yoya-art-route{border-color:#ff8959}
+.yoya-landing .yoya-art-route span{background:#ff7139;border-color:#253a57}
+.yoya-landing .yoya-art-city{opacity:.2}
+.yoya-landing .yoya-art-city i{background:linear-gradient(90deg,#8296b0,#dce5f0)}
+.yoya-landing .yoya-art-platform{background:linear-gradient(180deg,#60748e,#263c59);box-shadow:0 15px 24px #050d1b55,inset 0 4px 8px #ffffff26}
+.yoya-landing .yoya-art-cube{display:none}
+.yoya-landing .yoya-art-scooter{right:10%;bottom:20%;width:102px;height:102px;border:1px solid #ffffff25;border-radius:28px;background:linear-gradient(145deg,#ff986e,#e9562a);color:#fff;box-shadow:9px 13px 23px #020a1b70,inset 0 2px 3px #ffffff55;transform:rotate(5deg)}
+.yoya-landing .yoya-art-scooter svg{width:66px;height:66px;filter:drop-shadow(3px 5px 2px #802d1d66)}
+.yoya-landing .yoya-float-card{border-color:#ffffff1c;background:#243a58f2;box-shadow:0 13px 28px #020a1b55;backdrop-filter:blur(14px)}
+.yoya-landing .yoya-float-card b{color:#fff}.yoya-landing .yoya-float-card small{color:#b7c5d7}
+.yoya-landing .float-status>span:first-child{background:#244d4a;color:#8de0c0}
+.yoya-landing .float-route>svg{color:#ff956d}
+.yoya-landing .yoya-art-spark{color:#ff956d}
+.yoya-landing .yoya-benefit-band{background:#0c1729;padding-block:23px}
+.yoya-landing .yoya-benefit-band strong{color:#ff956d}
+.yoya-landing .yoya-benefit-band span{color:#b9c5d5}
+.yoya-landing .landing-section{background:#f4f6fa}
+.yoya-landing .section-title .eyebrow-small{color:#d85a30}
+.yoya-landing .section-title h2{color:#111d32}
+.yoya-landing .section-title p{color:#66758a}
+.yoya-landing .yoya-service-card{border-color:#e0e5ed;border-radius:15px;background:linear-gradient(155deg,#fff,#f2f5f9);box-shadow:0 3px 0 #dce2eb,0 12px 25px #10213a0b}
+.yoya-landing .yoya-service-card:hover{box-shadow:0 5px 0 #d5dce7,0 18px 30px #10213a17}
+.yoya-landing .service-visual{background:radial-gradient(circle at 50% 45%,#f9d8c9,#f0f3f8 68%,#e9eef5);color:#df5c31}
+.yoya-landing .service-visual-disc{background:linear-gradient(145deg,#fff,#f3c7b3);box-shadow:inset 7px 7px 15px #fff,0 12px 20px #8b4b361c}
+.yoya-landing .visual-spark{color:#e86a3e}
+.yoya-landing .service-index{color:#d15b36}
+.yoya-landing .yoya-service-card h3{color:#17263d}
+.yoya-landing .yoya-service-card p{color:#69778b}
+.yoya-landing .process-section{background:#e9edf3}
+.yoya-landing .yoya-process-grid article{border-color:#dce2eb;border-radius:14px;background:linear-gradient(145deg,#fff,#f6f8fb);box-shadow:0 3px 0 #d8dfe9,0 10px 22px #15243b0c}
+.yoya-landing .yoya-process-grid article>span{background:#fff0e9;color:#e76438;box-shadow:inset 0 2px 3px #fff,0 4px 8px #8e432315}
+.yoya-landing .yoya-process-grid h3{color:#17263d}
+.yoya-landing .yoya-process-grid p{color:#6c7a8e}
+.yoya-landing .yoya-business-section{background:#f4f6fa}
+.yoya-landing .business-visual{background:linear-gradient(145deg,#233a58,#13233b);box-shadow:inset 0 2px 0 #ffffff1a,0 18px 38px #14243b28}
+.yoya-landing .business-visual-glow{background:#ff9a6e;opacity:.2;box-shadow:0 0 60px #ff7139}
+.yoya-landing .business-visual-box{background:linear-gradient(145deg,#ffad86,#e85b30);color:#fff;box-shadow:14px 18px 24px #050d1b55,inset 9px 8px 14px #ffffff45}
+.yoya-landing .business-visual-card{border-color:#ffffff20;background:#263b57;color:#ffad86;box-shadow:0 12px 25px #050d1b55}
+.yoya-landing .business-visual-card b{color:#fff}.yoya-landing .business-visual-card small{color:#c1cddd}
+.yoya-landing .business-copy h2{color:#111d32}.yoya-landing .business-copy p{color:#69778b}
+.yoya-landing .landing-bottom{background:#111d32}
+.yoya-landing .landing-bottom .eyebrow-small{color:#ffad8a}
+.yoya-landing .landing-bottom h2{color:#fff}
+.yoya-landing .landing-bottom p{color:#c0cada}
+.yoya-landing .landing-footer{background:#0b1423;border-top:1px solid #ffffff12}
+.yoya-landing .landing-footer .brand-word{color:#fff}
+.yoya-landing .landing-footer .brand-word>span{color:#ffad8a}
+.yoya-landing .landing-footer .brand-truck-mark{width:36px;height:36px}
+@keyframes yoyaTruckArrive{0%{opacity:0;transform:translateX(-42px) scale(.82)}75%{opacity:1;transform:translateX(4px) scale(1.03)}100%{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes yoyaWordReveal{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-8px)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0)}}
+@media(max-width:760px){.yoya-landing .landing-nav{background:rgba(17,29,50,.98)}.yoya-landing .landing-hero{background:radial-gradient(ellipse at 70% 76%,#304563 0%,#1d304c 28%,transparent 62%),linear-gradient(120deg,#111d32,#172943)}.yoya-landing .yoya-hero-art{min-height:300px}.yoya-landing .yoya-hero-art:before{width:270px;height:270px}.yoya-landing .yoya-art-scooter{width:82px;height:82px}.yoya-landing .yoya-art-scooter svg{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.yoya-landing .brand-truck-mark,.yoya-landing .yoya-word-reveal{animation:none!important;clip-path:none!important}}
