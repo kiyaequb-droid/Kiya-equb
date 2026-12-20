@@ -837,3 +837,35 @@
  .admin-chat-fullscreen .chat-customers button{min-width:155px;grid-template-columns:20px 1fr;padding:8px}
  .admin-chat-fullscreen .chat-customers button small{grid-column:2}
 }
+
+/* Customer checkout: staged deposit, bank transfer and receipt submission */
+.payment-checkout{margin:20px 0;padding:0;border:1px solid rgba(222,181,74,.35);border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#101923 0%,#172633 55%,#0d151e 100%);color:#f7f8fa;box-shadow:0 18px 48px rgba(5,12,20,.22)}
+.payment-checkout-top{position:relative;padding:24px 24px 20px;background:radial-gradient(circle at 92% 8%,rgba(214,169,61,.24),transparent 34%),linear-gradient(125deg,rgba(255,255,255,.07),transparent 60%);border-bottom:1px solid rgba(255,255,255,.1)}
+.payment-chip{display:inline-flex;padding:6px 10px;border:1px solid rgba(235,196,99,.42);border-radius:99px;color:#f1ce78;font-size:10px;font-weight:800;letter-spacing:1.4px}
+.payment-card-mark{float:right;font-weight:900;font-style:italic;letter-spacing:1.8px;color:#f0c45c;font-size:19px}
+.payment-checkout-top h3{margin:18px 0 7px;color:#fff;font-size:22px}
+.payment-checkout-top p{max-width:620px;margin:0;color:#c1cbd4;line-height:1.55;font-size:13px}
+.payment-breakdown{padding:18px 24px 14px;display:grid;gap:12px}
+.payment-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#cbd4dc;font-size:13px}
+.payment-breakdown b{color:#fff;font-size:14px}
+.payment-pay-now{margin-top:4px;padding:15px 16px;border-radius:14px;background:linear-gradient(110deg,#d9ad48,#f0d48b);color:#18212a!important}
+.payment-pay-now span{font-weight:900;font-size:11px;letter-spacing:1.1px}
+.payment-pay-now strong{font-size:23px;color:#18212a}
+.payment-balance{padding-top:12px;border-top:1px dashed rgba(255,255,255,.2)}
+.payment-balance b{color:#f0cf7e}
+.payment-bank-details{margin:0 24px 18px;padding:17px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.055)}
+.payment-bank-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;color:#f0c45c}
+.payment-bank-heading small{color:#d7bd7b;font-size:10px;letter-spacing:1.1px;font-weight:800}
+.payment-bank-heading h4{margin:4px 0 0;color:#fff;font-size:16px}
+.payment-bank-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12px}
+.payment-bank-row span{color:#aebbc7}
+.payment-bank-row b{color:#fff;text-align:right;overflow-wrap:anywhere}
+.payment-bank-row button{border:1px solid rgba(235,196,99,.5);border-radius:8px;padding:6px 10px;background:rgba(235,196,99,.12);color:#f4d58b;font-size:11px;font-weight:800}
+.payment-demo-warning{display:flex;gap:9px;align-items:flex-start;padding:12px;border:1px solid rgba(255,190,90,.3);border-radius:10px;background:rgba(255,174,66,.1);color:#ffdaa0;font-size:12px;line-height:1.5}
+.payment-upload-area{padding:0 24px 22px;display:grid;gap:10px}
+.payment-file-label{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 14px;border:1px dashed rgba(255,255,255,.28);border-radius:12px;color:#e9edf1;font-size:13px;cursor:pointer}
+.payment-file-label input{max-width:170px;margin-left:auto;color:#cbd4dc;font-size:11px}
+.payment-submit{width:100%;justify-content:center;min-height:48px;background:linear-gradient(110deg,#d5a83e,#f0d17e)!important;color:#18212a!important;font-weight:900}
+.payment-submit:disabled{opacity:.45;cursor:not-allowed}
+.payment-upload-area>small{color:#aebbc7;font-size:11px;line-height:1.5}
+@media(max-width:600px){.payment-checkout-top{padding:20px 17px 17px}.payment-checkout-top h3{font-size:19px}.payment-breakdown{padding:16px 17px 13px}.payment-bank-details{margin:0 17px 16px;padding:14px}.payment-upload-area{padding:0 17px 18px}.payment-pay-now strong{font-size:20px}.payment-file-label{flex-wrap:wrap}.payment-file-label input{max-width:145px}}
