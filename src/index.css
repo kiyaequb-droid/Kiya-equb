@@ -221,3 +221,101 @@
 .agent-mini-job>a{color:#587b46;font-size:12px;font-weight:700}
 .agent-mini-job>span{color:#667362;font-size:12px}
 @media(max-width:720px){.live-agent-map iframe{height:200px}.delivery-form textarea{min-height:96px}}
+
+
+/* YOYA public landing refresh: warm ivory, midnight ink and electric-lime accent. */
+.yoya-landing{--landing-ink:#142238;--landing-muted:#667487;--landing-lime:#c7f36b;--landing-green:#245b47;--landing-paper:#f6f8f2;background:#f7f8f3;color:var(--landing-ink);overflow:hidden}
+.yoya-landing .landing-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:82px;padding:0 clamp(22px,6vw,92px);background:rgba(249,250,246,.88);border-bottom:1px solid rgba(20,34,56,.08);backdrop-filter:blur(18px)}
+.yoya-landing .brand-lockup{gap:11px;text-decoration:none}
+.yoya-landing .brand-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#d7ff85,#9bdc42);color:#173525;font-size:22px;font-weight:950;box-shadow:0 5px 0 #7dbb36,0 10px 20px #244d2b20;transform:rotate(-5deg)}
+.yoya-landing .brand-word{color:#142238;font-size:19px;font-weight:950;letter-spacing:-.8px}
+.yoya-landing .brand-word>span{display:block;margin-top:1px;color:#71806e;font-size:8px;letter-spacing:2.5px}
+.yoya-landing .landing-nav nav{display:flex;align-items:center;gap:clamp(18px,3vw,42px)}
+.yoya-landing .landing-nav nav a{color:#586679;font-size:12px;font-weight:750;text-decoration:none;transition:color .2s}
+.yoya-landing .landing-nav nav a:hover{color:#39734b}
+.yoya-landing .landing-nav-actions{display:flex;align-items:center;gap:10px}
+.yoya-landing .landing-nav .btn-quiet{color:#26374b;font-weight:800}
+.yoya-landing .btn-primary{border:1px solid #a8df50;background:linear-gradient(145deg,#d5ff83,#b7eb5c);color:#183325;font-weight:850;box-shadow:0 4px 0 #80b83b,0 9px 18px #284f2520;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.yoya-landing .btn-primary:hover{transform:translateY(-3px);filter:saturate(1.08);box-shadow:0 7px 0 #80b83b,0 14px 23px #284f2528}
+.yoya-landing .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #80b83b,0 3px 7px #284f2518}
+.yoya-landing .landing-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.92fr);align-items:center;gap:4vw;min-height:610px;padding:70px clamp(22px,8vw,128px) 82px;background:radial-gradient(ellipse at 78% 42%,#e3f4c9 0%,#edf4e4 26%,transparent 57%),linear-gradient(120deg,#f9faf6 0%,#f3f6ed 100%)}
+.yoya-landing .landing-hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#9aaf91 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,black)}
+.yoya-landing .yoya-hero-copy{position:relative;z-index:2;max-width:610px;animation:yoyaSlideIn .85s cubic-bezier(.2,.8,.2,1) both}
+.yoya-landing .hero-copy .eyebrow-small{color:#4d7550;font-size:10px;letter-spacing:2px}
+.yoya-landing .hero-copy .eyebrow-small i{background:#8acb43;box-shadow:0 0 0 5px #bce98745}
+.yoya-landing .hero-copy h1{max-width:700px;margin:22px 0 18px;color:#142238;font-size:clamp(43px,5.2vw,72px);line-height:1.04;letter-spacing:-3.5px;font-weight:900}
+.yoya-landing .hero-copy h1 em{color:#38704b;font-style:normal}
+.yoya-landing .hero-copy>p{max-width:520px;color:#657386;font-size:15px;line-height:1.8}
+.yoya-landing .hero-cta{display:flex;align-items:center;gap:24px;margin-top:29px}
+.yoya-landing .hero-cta .btn-primary{min-height:52px;padding:0 22px;border-radius:12px}
+.yoya-landing .hero-cta .btn-text{color:#345a40;font-weight:800}
+.yoya-landing .hero-proof{display:flex;flex-wrap:wrap;gap:18px;margin-top:38px}
+.yoya-landing .hero-proof span{display:flex;align-items:center;gap:7px;color:#647363;font-size:10px;font-weight:750}
+.yoya-landing .hero-proof svg{color:#5c9144}
+.yoya-landing .yoya-hero-art{position:relative;z-index:1;min-height:450px;display:grid;place-items:center;isolation:isolate;animation:yoyaArtRise 1s .12s cubic-bezier(.2,.8,.2,1) both}
+.yoya-landing .yoya-hero-art:before{content:"";position:absolute;width:min(39vw,470px);height:min(39vw,470px);border-radius:50%;background:linear-gradient(145deg,#e7f9c8,#b9df8b);box-shadow:inset 14px 16px 30px #fff9,inset -20px -24px 38px #75a65a30,0 30px 60px #4e79401c;z-index:-2}
+.yoya-landing .yoya-art-orbit{position:absolute;border:1px solid #a5c88a80;border-radius:50%;transform:rotate(-18deg)}
+.yoya-landing .orbit-one{width:112%;height:46%}.yoya-landing .orbit-two{width:95%;height:65%;transform:rotate(54deg)}
+.yoya-landing .yoya-art-route{position:absolute;left:6%;right:3%;top:49%;height:95px;border-top:3px dashed #659a4b;transform:rotate(-15deg);opacity:.9}
+.yoya-landing .yoya-art-route span{position:absolute;top:-8px;width:13px;height:13px;border:3px solid #f5f8ee;border-radius:50%;background:#6da94b;box-shadow:0 2px 5px #264a2d40}
+.yoya-landing .yoya-art-route span:nth-child(1){left:4%}.yoya-landing .yoya-art-route span:nth-child(2){left:36%;top:25px}.yoya-landing .yoya-art-route span:nth-child(3){left:69%;top:49px}.yoya-landing .yoya-art-route span:nth-child(4){right:2%;top:67px}
+.yoya-landing .yoya-art-city{position:absolute;bottom:17%;left:4%;right:3%;display:flex;align-items:end;justify-content:space-around;opacity:.28}
+.yoya-landing .yoya-art-city i{display:block;width:9%;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#8da68a,#fff);box-shadow:inset 5px 0 8px #fff8}
+.yoya-landing .yoya-art-city i:nth-child(1){height:76px}.yoya-landing .yoya-art-city i:nth-child(2){height:120px}.yoya-landing .yoya-art-city i:nth-child(3){height:93px}.yoya-landing .yoya-art-city i:nth-child(4){height:145px}.yoya-landing .yoya-art-city i:nth-child(5){height:82px}
+.yoya-landing .yoya-art-platform{position:absolute;bottom:13%;width:75%;height:38px;border-radius:50%;background:linear-gradient(180deg,#fff,#d8e9c9);box-shadow:0 15px 24px #426c3528,inset 0 4px 8px #fff}
+.yoya-landing .yoya-art-cube{position:absolute;top:22%;left:35%;width:150px;height:150px;filter:drop-shadow(15px 23px 12px #2c4d2c35);animation:yoyaFloat 5s ease-in-out infinite}
+.yoya-landing .cube-front{position:absolute;left:16px;top:43px;width:105px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #c9a56f;background:linear-gradient(145deg,#f4d9a7,#d4a86e);color:#72502e;transform:skewY(-8deg);box-shadow:inset 8px 0 15px #fff6,inset -9px -8px 16px #9b6c3d35}
+.yoya-landing .cube-front span{font-size:38px;font-weight:950;line-height:1}.yoya-landing .cube-front small{font-size:9px;font-weight:900;letter-spacing:2px}
+.yoya-landing .cube-top{position:absolute;left:16px;top:14px;width:105px;height:45px;background:linear-gradient(135deg,#ffe7bc,#cda16b);transform:skewX(-48deg) rotate(-8deg);border:1px solid #c49a66}
+.yoya-landing .cube-side{position:absolute;left:120px;top:39px;width:30px;height:102px;background:linear-gradient(90deg,#b98650,#8e613e);transform:skewY(-8deg);border:1px solid #9e7046}
+.yoya-landing .yoya-art-scooter{position:absolute;right:9%;bottom:21%;display:grid;place-items:center;width:88px;height:88px;border:1px solid #ffffffb5;border-radius:28px;background:linear-gradient(145deg,#fff,#e6f3dc);color:#315f43;box-shadow:8px 12px 22px #315f4326,inset 0 2px 3px #fff;transform:rotate(7deg)}
+.yoya-landing .yoya-float-card{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid #ffffffc9;border-radius:13px;background:#fffffff0;box-shadow:0 12px 30px #26472b1b,0 2px 5px #26472b0d;backdrop-filter:blur(12px);animation:yoyaFloat 5.5s ease-in-out infinite}
+.yoya-landing .yoya-float-card b{display:block;color:#24352b;font-size:11px}.yoya-landing .yoya-float-card small{display:block;margin-top:3px;color:#7a8979;font-size:9px}
+.yoya-landing .float-status{top:11%;right:-1%}.yoya-landing .float-route{left:-3%;bottom:17%;animation-delay:-2.5s}
+.yoya-landing .float-status>span:first-child{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e8f6d9;color:#4d8b3d}
+.yoya-landing .float-route>svg{color:#5c9446}
+.yoya-landing .yoya-art-spark{position:absolute;color:#78a94f;font-size:29px}.yoya-landing .spark-a{top:16%;left:12%}.yoya-landing .spark-b{right:12%;bottom:30%;font-size:20px}
+.yoya-landing .yoya-benefit-band{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:27px clamp(22px,8vw,128px);background:#17283b;color:white;border:0}
+.yoya-landing .yoya-benefit-band>div{padding:4px 18px;border-right:1px solid #ffffff1c}.yoya-landing .yoya-benefit-band>div:last-child{border:0}
+.yoya-landing .yoya-benefit-band strong{color:#d0f879;font-size:14px}.yoya-landing .yoya-benefit-band span{display:block;margin-top:5px;color:#bdc8c6;font-size:11px}
+.yoya-landing .landing-section{padding:100px clamp(22px,8vw,128px);background:#f8faf5}
+.yoya-landing .section-title{text-align:left;margin:0 0 38px}.yoya-landing .section-title .eyebrow-small{color:#648b4d;letter-spacing:2px}
+.yoya-landing .section-title h2{margin:12px 0;color:#17283b;font-size:clamp(30px,3.4vw,46px);line-height:1.12;letter-spacing:-1.6px}
+.yoya-landing .section-title p{color:#748174;font-size:13px;line-height:1.7}
+.yoya-landing .yoya-category-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.yoya-landing .yoya-service-card{position:relative;overflow:hidden;min-height:315px;padding:20px;border:1px solid #e5eade;border-radius:18px;background:linear-gradient(155deg,#fff,#f1f5eb);box-shadow:0 5px 0 #e2e9dc,0 14px 30px #1f38200b;transition:transform .25s ease,box-shadow .25s ease}
+.yoya-landing .yoya-service-card:hover{transform:translateY(-6px);box-shadow:0 8px 0 #dce7d2,0 22px 35px #1f382018}
+.yoya-landing .service-visual{position:relative;display:grid;place-items:center;height:145px;margin:-4px -4px 19px;border-radius:13px;background:radial-gradient(circle at 50% 45%,#e5f6c8,#f2f7eb 62%,#edf2e8);color:#47734b}
+.yoya-landing .service-visual>svg{position:relative;z-index:2;filter:drop-shadow(7px 9px 4px #244b3b25);transform:rotate(-8deg)}
+.yoya-landing .service-visual-disc{position:absolute;width:92px;height:92px;border-radius:50%;background:linear-gradient(145deg,#fff,#cfe8b2);box-shadow:inset 7px 7px 15px #fff,0 14px 22px #355b3b20}
+.yoya-landing .visual-spark{position:absolute;top:20px;right:24px;color:#86b64f;font-size:25px;font-style:normal}
+.yoya-landing .service-index{color:#78936b;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.yoya-landing .yoya-service-card h3{margin:10px 0 7px;color:#203047;font-size:16px;letter-spacing:-.3px}
+.yoya-landing .yoya-service-card p{margin:0;color:#718071;font-size:11px;line-height:1.65}
+.yoya-landing .process-section{padding:100px clamp(22px,8vw,128px);background:#edf2e8}
+.yoya-landing .yoya-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.yoya-landing .yoya-process-grid article{position:relative;min-height:230px;padding:23px;border:1px solid #dce6d6;border-radius:15px;background:linear-gradient(145deg,#fff,#f7faf4);box-shadow:0 4px 0 #dce6d6,0 12px 24px #253d230c}
+.yoya-landing .yoya-process-grid article>b{position:absolute;top:17px;right:19px;color:#b5c5aa;font-size:11px;letter-spacing:1px}
+.yoya-landing .yoya-process-grid article>span{display:grid;place-items:center;width:43px;height:43px;margin-bottom:26px;border-radius:12px;background:#e8f5d8;color:#4d8143;box-shadow:inset 0 2px 3px #fff,0 4px 8px #294d2115}
+.yoya-landing .yoya-process-grid h3{color:#213148;font-size:14px}.yoya-landing .yoya-process-grid p{color:#748174;font-size:11px;line-height:1.65}
+.yoya-landing .yoya-business-section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8vw;padding:90px clamp(22px,10vw,150px);background:#f8faf5}
+.yoya-landing .business-visual{position:relative;display:grid;place-items:center;min-height:330px;border-radius:22px;background:linear-gradient(145deg,#e4f3d1,#c8e6ae);overflow:hidden;box-shadow:inset 0 2px 0 #fff,0 18px 38px #254c251b}
+.yoya-landing .business-visual-glow{position:absolute;width:230px;height:230px;border-radius:50%;background:#f8ffe9;filter:blur(1px);box-shadow:0 0 60px #fff}
+.yoya-landing .business-visual-box{position:relative;z-index:1;display:grid;place-items:center;width:150px;height:150px;border-radius:26px;background:linear-gradient(145deg,#f6d9a8,#c18d51);color:#7c5734;box-shadow:14px 18px 24px #31533235,inset 9px 8px 14px #fff8;transform:rotate(-9deg)}
+.yoya-landing .business-visual-card{position:absolute;right:7%;bottom:12%;display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid #fff;border-radius:12px;background:#ffffffed;box-shadow:0 12px 25px #254b2822;color:#548246}
+.yoya-landing .business-visual-card b{display:block;color:#24352b;font-size:10px}.yoya-landing .business-visual-card small{display:block;margin-top:3px;color:#7d8979;font-size:9px}
+.yoya-landing .business-copy h2{margin:14px 0;color:#17283b;font-size:clamp(30px,3.4vw,44px);line-height:1.12;letter-spacing:-1.4px}
+.yoya-landing .business-copy p{max-width:480px;margin:0 0 24px;color:#6f7c70;font-size:13px;line-height:1.8}
+.yoya-landing .landing-bottom{padding:70px clamp(22px,8vw,128px);background:#17283b;color:#fff}
+.yoya-landing .landing-bottom h2{color:#fff;font-size:clamp(30px,4vw,48px);line-height:1.12;letter-spacing:-1.5px}
+.yoya-landing .landing-bottom p{color:#c2cfca;font-size:13px}
+.yoya-landing .landing-footer{padding:27px clamp(22px,8vw,128px);background:#101e2e;color:#aab8b8}
+.yoya-landing .landing-footer .brand-word{color:#fff}
+.yoya-landing .landing-footer .brand-word>span{color:#a8b7a3}
+.yoya-landing .landing-footer .brand-symbol{width:36px;height:36px;font-size:19px}
+@keyframes yoyaSlideIn{from{opacity:0;transform:translateX(-58px)}to{opacity:1;transform:translateX(0)}}
+@keyframes yoyaArtRise{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes yoyaFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media(max-width:1050px){.yoya-landing .landing-hero{grid-template-columns:1fr 1fr;gap:15px;padding-left:5vw;padding-right:5vw}.yoya-landing .hero-copy h1{font-size:clamp(40px,5vw,58px)}.yoya-landing .yoya-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.yoya-landing .yoya-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.yoya-landing .landing-nav{min-height:70px;padding:0 16px}.yoya-landing .landing-nav nav{display:none}.yoya-landing .brand-symbol{width:36px;height:36px}.yoya-landing .brand-word{font-size:16px}.yoya-landing .landing-nav-actions{gap:5px}.yoya-landing .landing-nav-actions .btn-quiet{padding:8px 10px;font-size:11px}.yoya-landing .landing-nav-actions .btn-primary{padding:10px 12px;font-size:10px}.yoya-landing .landing-hero{grid-template-columns:1fr;gap:0;min-height:unset;padding:55px 22px 32px}.yoya-landing .hero-copy h1{font-size:clamp(39px,10vw,55px);letter-spacing:-2.2px}.yoya-landing .hero-copy>p{font-size:13px}.yoya-landing .hero-proof{gap:11px;margin-top:26px}.yoya-landing .hero-proof span{font-size:9px}.yoya-landing .yoya-hero-art{min-height:330px;margin-top:12px}.yoya-landing .yoya-hero-art:before{width:285px;height:285px}.yoya-landing .yoya-art-cube{left:31%;top:19%;transform:scale(.82)}.yoya-landing .float-status{right:0;top:5%}.yoya-landing .float-route{left:0;bottom:12%}.yoya-landing .yoya-benefit-band{grid-template-columns:1fr;gap:14px;padding:22px}.yoya-landing .yoya-benefit-band>div{padding:0 0 12px;border-right:0;border-bottom:1px solid #ffffff1c}.yoya-landing .yoya-benefit-band>div:last-child{padding:0;border:0}.yoya-landing .landing-section,.yoya-landing .process-section{padding:65px 20px}.yoya-landing .yoya-category-cards{grid-template-columns:1fr 1fr;gap:9px}.yoya-landing .yoya-service-card{min-height:260px;padding:12px;border-radius:13px}.yoya-landing .service-visual{height:112px}.yoya-landing .yoya-service-card h3{font-size:13px}.yoya-landing .yoya-service-card p{font-size:10px}.yoya-landing .yoya-process-grid{grid-template-columns:1fr 1fr;gap:9px}.yoya-landing .yoya-process-grid article{min-height:205px;padding:15px}.yoya-landing .yoya-process-grid h3{font-size:12px}.yoya-landing .yoya-business-section{grid-template-columns:1fr;gap:32px;padding:60px 20px}.yoya-landing .business-visual{min-height:260px}.yoya-landing .landing-bottom{gap:22px;padding:55px 20px}.yoya-landing .landing-footer{flex-wrap:wrap;gap:16px}.yoya-landing .landing-footer>span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.yoya-landing *{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
