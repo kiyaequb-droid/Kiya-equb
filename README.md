@@ -1,17 +1,32 @@
-# Kiya Equb
+# YOYA Delivery
 
-A community savings-circle platform prototype, beginning with the needs of Equb groups in Bule Hora, Ethiopia.
+YOYA is a local delivery platform with one website and three protected workspaces: customer, administrator, and delivery agent.
 
-## Current milestone
+## Current implementation
 
-This repository contains the first responsive web foundation:
-- React + TypeScript + Vite
-- Dark, gold-accented Kiya Equb visual system
-- Responsive dashboard shell and navigation
-- Sample Equb circles, contribution and payout overview
-- Local-only create-circle interaction for UI testing
+- React + TypeScript + Vite frontend
+- Supabase Auth for existing login and signup
+- Supabase Postgres with row-level security for delivery records
+- Supabase Storage for private payment receipts
+- Supabase Edge Function for road-route lookup and server-side price quotes
+- Vercel preview deployment from `feat/yoya-delivery-redesign`
 
-**Important:** all figures and activity shown in the interface are sample data. This prototype does not collect deposits, transfer money, verify payments, or store real member information.
+## Workspaces
+
+- **Customer:** create delivery requests, share pickup and recipient GPS coordinates, view price and bank details, upload payment receipts, and follow order status.
+- **Admin:** review payment receipts, manage agents, manually assign paid deliveries, monitor active agent/customer GPS, and configure pricing and bank details.
+- **Agent:** see only assigned jobs, open pickup/destination navigation, share GPS during active work, and update delivery progress.
+
+## Important configuration
+
+Before customers can request a delivery, an admin must configure:
+- Base fee (ETB)
+- Price per kilometre (ETB)
+- Bank name
+- Account holder name
+- Account number
+
+The current road-distance quote function uses the public OSRM demo routing service. It is suitable for prototyping only; production use needs a contracted routing provider or a self-hosted routing service with an agreed usage policy.
 
 ## Development
 
@@ -20,32 +35,15 @@ Requirements: Node.js 20+ and npm.
 ```bash
 npm install
 npm run dev
-```
-
-Build and type-check:
-
-```bash
 npm run build
-npm run typecheck
 ```
 
-## Planned architecture
+## Safety and operational notes
 
-- Web: React, TypeScript, Vite
-- Mobile: React Native (planned)
-- Backend: Supabase Auth, Postgres and Storage (planned; shared by web and mobile)
-- Hosting: Vercel
-- Source control: GitHub
-
-## Product principles
-
-1. Make contribution schedules, turns, and group rules understandable.
-2. Support configurable daily, weekly, and monthly circles.
-3. Treat payout order (fixed or draw-based) as a group-level rule, not an assumption.
-4. Keep a clear audit trail for membership, contributions, and payout events.
-5. Enforce access with explicit database Row Level Security policies.
-6. Never expose Supabase service-role credentials in a browser or mobile client.
-
-## Before handling real funds
-
-Confirm applicable Ethiopian regulatory requirements, payment-provider arrangements, group bylaws, dispute handling, member consent, and operational responsibilities. Payment evidence must be independently verified; a screenshot alone is not proof of settlement.
+- Public signup creates customer accounts only.
+- Admin and agent privileges are assigned in the database, never from editable profile metadata.
+- Agents cannot browse or self-assign jobs; admins assign them.
+- Payment screenshots are evidence for review, not proof of settlement. Admins must verify the bank transaction independently.
+- Browser GPS requires permission and an active page. Mobile operating systems may suspend browser location updates in the background; a dedicated agent app or supported background-location service will be needed for dependable always-on field tracking.
+- Destination coordinates must be shared by the recipient or selected at the recipient's actual location. GPS cannot infer a person's house or office address from the sender's phone.
+- Do not deploy the preview branch to production without explicit approval.
