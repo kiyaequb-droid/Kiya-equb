@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity, ArrowDownLeft, ArrowRight, Bike, Check, CheckCircle2, ChevronDown, CircleDollarSign,
+  Activity, ArrowRight, Bike, Check, CheckCircle2, ChevronDown, CircleDollarSign,
   Clock3, FileText, LayoutDashboard, LogOut, MapPin, Menu, Package, Plus, RefreshCw, Route,
   Settings, ShieldCheck, ShoppingBag, ShoppingBasket, Truck, Upload, UserPlus, Users, Wallet,
   X, Navigation, LocateFixed, AlertTriangle, ExternalLink, Eye, Search, ClipboardList
@@ -86,7 +86,6 @@ function App() {
   const [agentPhone, setAgentPhone] = useState('')
   const [selectedAgent, setSelectedAgent] = useState<Record<string, string>>({})
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({})
-  const [receiptUrls, setReceiptUrls] = useState<Record<string, string>>({})
   const [profileName, setProfileName] = useState('')
   const [liveEnabled, setLiveEnabled] = useState<Record<string, boolean>>({})
   const customerWatchers = useRef<Record<string, number>>({})
@@ -285,7 +284,6 @@ function App() {
     try {
       const { data, error: e } = await supabase.storage.from('yoya-payment-receipts').createSignedUrl(order.payment_receipt_path, 300)
       if (e) throw e
-      setReceiptUrls(v => ({ ...v, [order.id]: data.signedUrl }))
       window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
     } catch (e) { notify(e instanceof Error ? e.message : 'Could not open receipt.') }
     finally { setBusy('') }
