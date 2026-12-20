@@ -56,6 +56,7 @@ function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [role, setRole] = useState<Role>('customer')
   const [booting, setBooting] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signup')
   const [authOpen, setAuthOpen] = useState(false)
   const [fullName, setFullName] = useState('')
@@ -405,7 +406,7 @@ function App() {
           </aside>
           {mobileNav && <button className="nav-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
           <section className="main-panel">
-            <header className="workspace-topbar"><button className="mobile-nav-trigger" onClick={() => setMobileNav(v => !v)}><Menu size={19}/></button><div><span className="top-kicker">YOYA DELIVERY / {role.toUpperCase()}</span><h1>{page === 'new' ? 'Create a delivery' : navItems.find(n => n.id === page)?.label || title}</h1></div><div className="topbar-right"><span className="secure-pill"><ShieldCheck size={14}/> Secure workspace</span><button className="icon-button" onClick={() => refresh().catch(e => notify(e.message))} title="Refresh"><RefreshCw size={16}/></button><span className="avatar top-avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span></div></header>
+            <header className="workspace-topbar"><div className="topbar-leading"><button className="mobile-nav-trigger" onClick={() => setMobileNav(v => !v)} aria-label="Open navigation"><Menu size={19}/></button>{page !== 'overview' && <button className="back-button" onClick={() => { setPage('overview'); setMobileNav(false) }} title="Back to overview"><ArrowRight className="back-arrow" size={16}/> <span>Back</span></button>}<div><span className="top-kicker">YOYA DELIVERY / {role.toUpperCase()}</span><h1>{page === 'new' ? 'Create a delivery' : navItems.find(n => n.id === page)?.label || title}</h1></div></div><div className="topbar-right"><span className="secure-pill"><ShieldCheck size={14}/> Secure workspace</span><button className={refreshing?'icon-button is-spinning':'icon-button'} onClick={async () => { setRefreshing(true); try { await refresh() } catch(e) { notify(e instanceof Error?e.message:'Refresh failed') } finally { setRefreshing(false) } }} title="Refresh data" aria-label="Refresh data" disabled={refreshing}><RefreshCw size={16}/></button><span className="avatar top-avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span><button className="top-signout" onClick={signOut} title="Sign out"><LogOut size={15}/><span>Sign out</span></button></div></header>
             <div className="page-content">
               {role === 'customer' && page === 'overview' && <CustomerOverview orders={orders} onNew={() => setPage('new')} onOrders={() => setPage('orders')} onLive={setCustomerLive} liveEnabled={liveEnabled} busy={busy}/>}
               {role === 'customer' && page === 'new' && <section className="panel-card form-panel"><div className="panel-heading"><div><span className="eyebrow-small">NEW REQUEST</span><h2>Where should we take it?</h2><p>Share the pickup and recipient's destination using GPS.</p></div><span className="panel-icon"><Package/></span></div>
