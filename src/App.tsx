@@ -167,9 +167,10 @@ function App() {
       setOrders(assigned)
       const activeIds = assigned.filter(o => !['delivered','cancelled'].includes(o.status)).map(o => o.id)
       if (activeIds.length) {
-        const { data: liveRows } = await supabase.from('customer_live_locations').select('*').in('order_id', activeIds)
+        const [liveRows,agentRows] = await Promise.all([supabase.from('customer_live_locations').select('*').in('order_id', activeIds),supabase.from('agent_live_locations').select('*').in('order_id', activeIds)])
         const next: Record<string, any> = {}
-        ;(liveRows || []).forEach((x: any) => { next[x.order_id] = { customer: x } })
+        ;(liveRows || []).forEach((x: any) => { next[x.order_id] = { ...next[x.order_id], customer: x } })
+        ;(agentRows || []).forEach((x: any) => { next[x.order_id] = { ...next[x.order_id], agent: x } })
         setLocations(next)
       } else setLocations({})
     } else {
