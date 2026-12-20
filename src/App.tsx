@@ -201,9 +201,14 @@ function App() {
   const activeAgentOrderIds = activeAgentOrders.map(o => o.id).sort().join(',')
 
   useEffect(() => {
+    if (role === 'admin' && !chatRecipientId && chatMessages.length) setChatRecipientId(chatMessages[0].customer_id)
+  }, [role, chatMessages, chatRecipientId])
+
+  useEffect(() => {
     if (!session?.user.id) return
     const channel = supabase.channel('yoya-dashboard-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_orders' }, () => refresh(role, session.user.id).catch(() => {}))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'yoya_chat_messages' }, () => refresh(role, session.user.id).catch(() => {}))
     if (role === 'admin') {
       channel
         .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_live_locations' }, () => refresh(role, session.user.id).catch(() => {}))
