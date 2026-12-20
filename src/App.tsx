@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck, Users, Clock3, LayoutDashboard, History, UserRound } from 'lucide-react'
+import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Eye, EyeOff, ShieldCheck, Sparkles, MailCheck, Users, Clock3, LayoutDashboard, History as HistoryIcon, UserRound } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import type { Session } from '@supabase/supabase-js'
 
@@ -194,7 +194,7 @@ function App() {
           </section>
           {error && <p className="form-error" role="alert">{error}</p>}
         </div>
-        <nav className="bottom-nav" aria-label="ዋና ምናሌ"><a className="selected" href="/"><LayoutDashboard size={17}/><span>መነሻ</span></a><button type="button" disabled><Users size={17}/><span>እቁብ</span></button><button type="button" disabled><History size={17}/><span>እንቅስቃሴ</span></button><button type="button" disabled><UserRound size={17}/><span>መለያ</span></button></nav>
+        <nav className="bottom-nav" aria-label="ዋና ምናሌ"><a className="selected" href="/"><LayoutDashboard size={17}/><span>መነሻ</span></a><button type="button" disabled><Users size={17}/><span>እቁብ</span></button><button type="button" disabled><HistoryIcon size={17}/><span>እንቅስቃሴ</span></button><button type="button" disabled><UserRound size={17}/><span>መለያ</span></button></nav>
       </main>
     )
   }
