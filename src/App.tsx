@@ -29,6 +29,8 @@ function App() {
   const [verificationPending, setVerificationPending] = useState(false)
   const [memberCode, setMemberCode] = useState('')
   const [adminAccess, setAdminAccess] = useState<'checking' | 'yes' | 'no'>('checking')
+  const [adminTotalUsers, setAdminTotalUsers] = useState<number | null>(null)
+  const [adminStatsError, setAdminStatsError] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -92,6 +94,28 @@ function App() {
     void checkAdminAccess()
     return () => { mounted = false }
   }, [session])
+
+  useEffect(() => {
+    let mounted = true
+    async function loadAdminStats() {
+      if (!session || adminAccess !== 'yes') {
+        setAdminTotalUsers(null)
+        setAdminStatsError(false)
+        return
+      }
+      setAdminStatsError(false)
+      const { data, error: statsError } = await supabase.rpc('admin_dashboard_total_users')
+      if (!mounted) return
+      if (statsError || data === null || data === undefined) {
+        setAdminTotalUsers(null)
+        setAdminStatsError(true)
+        return
+      }
+      setAdminTotalUsers(Number(data))
+    }
+    void loadAdminStats()
+    return () => { mounted = false }
+  }, [session, adminAccess])
 
   function switchMode(next: Mode) {
     setMode(next)
@@ -216,10 +240,10 @@ function App() {
               <span className="admin-status"><i/> የአስተዳዳሪ መዳረሻ ንቁ</span>
             </div>
             <div className="admin-stats-grid">
-              <article className="admin-stat-card"><span><Users size={16}/> ጠቅላላ አባላት</span><strong>—</strong><small>የአባላት መረጃ ሲገናኝ ይታያል</small></article>
-              <article className="admin-stat-card"><span><ArrowDownToLine size={16}/> በመጠባበቅ ላይ ያሉ ገቢዎች</span><strong>—</strong><small>የገቢ ማረጋገጫ ስርዓት አልተገናኘም</small></article>
-              <article className="admin-stat-card"><span><ArrowUpFromLine size={16}/> የወጪ ጥያቄዎች</span><strong>—</strong><small>የወጪ ጥያቄ ስርዓት አልተገናኘም</small></article>
-              <article className="admin-stat-card"><span><Layers3 size={16}/> የእቁብ ቡድኖች</span><strong>—</strong><small>የቡድን ማስተዳደሪያ በዝግጅት ላይ</small></article>
+              <article className="admin-stat-card"><span><Users size={16}/> ጠቅላላ አባላት</span><strong>{adminTotalUsers === null ? (adminStatsError ? '!' : '…') : adminTotalUsers.toLocaleString('en-US')}</strong><small>{adminStatsError ? 'መረጃውን ማግኘት አልተቻለም' : 'ከተመዘገቡ መለያዎች በቀጥታ'}</small></article>
+              <article className="admin-stat-card"><span><ArrowDownToLine size={16}/> በመጠባበቅ ላይ ያሉ ገቢዎች</span><strong>—</strong><small>የገቢ ጥያቄ ሰንጠረዥ ገና አልተፈጠረም</small></article>
+              <article className="admin-stat-card"><span><ArrowUpFromLine size={16}/> የወጪ ጥያቄዎች</span><strong>—</strong><small>የወጪ ጥያቄ ሰንጠረዥ ገና አልተፈጠረም</small></article>
+              <article className="admin-stat-card"><span><Layers3 size={16}/> የእቁብ ቡድኖች</span><strong>—</strong><small>የቡድን ሰንጠረዥ ገና አልተፈጠረም</small></article>
             </div>
             <section className="admin-panel">
               <div className="admin-panel-heading"><div><h2>የአስተዳደር ማዕከል</h2><p>ዋና ዋና የመድረኩ አስተዳደር ክፍሎች</p></div><span className="admin-panel-tag">ADMIN</span></div>
