@@ -29,7 +29,7 @@ function App() {
   const [verificationPending, setVerificationPending] = useState(false)
   const [memberCode, setMemberCode] = useState('')
   const [adminAccess, setAdminAccess] = useState<'checking' | 'yes' | 'no'>('checking')
-  const [adminTotalUsers, setAdminTotalUsers] = useState<number | null>(null)
+  const [adminStats, setAdminStats] = useState<{ total_users: number; pending_deposits: number; pending_withdrawals: number; total_groups: number } | null>(null)
   const [adminStatsError, setAdminStatsError] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -99,19 +99,19 @@ function App() {
     let mounted = true
     async function loadAdminStats() {
       if (!session || adminAccess !== 'yes') {
-        setAdminTotalUsers(null)
+        setAdminStats(null)
         setAdminStatsError(false)
         return
       }
       setAdminStatsError(false)
-      const { data, error: statsError } = await supabase.rpc('admin_dashboard_total_users')
+      const { data, error: statsError } = await supabase.rpc('admin_dashboard_stats')
       if (!mounted) return
       if (statsError || data === null || data === undefined) {
-        setAdminTotalUsers(null)
+        setAdminStats(null)
         setAdminStatsError(true)
         return
       }
-      setAdminTotalUsers(Number(data))
+      setAdminStats({ total_users: Number(data.total_users), pending_deposits: Number(data.pending_deposits), pending_withdrawals: Number(data.pending_withdrawals), total_groups: Number(data.total_groups) })
     }
     void loadAdminStats()
     return () => { mounted = false }
@@ -240,10 +240,10 @@ function App() {
               <span className="admin-status"><i/> የአስተዳዳሪ መዳረሻ ንቁ</span>
             </div>
             <div className="admin-stats-grid">
-              <article className="admin-stat-card"><span><Users size={16}/> ጠቅላላ አባላት</span><strong>{adminTotalUsers === null ? (adminStatsError ? '!' : '…') : adminTotalUsers.toLocaleString('en-US')}</strong><small>{adminStatsError ? 'መረጃውን ማግኘት አልተቻለም' : 'ከተመዘገቡ መለያዎች በቀጥታ'}</small></article>
-              <article className="admin-stat-card"><span><ArrowDownToLine size={16}/> በመጠባበቅ ላይ ያሉ ገቢዎች</span><strong>—</strong><small>የገቢ ጥያቄ ሰንጠረዥ ገና አልተፈጠረም</small></article>
-              <article className="admin-stat-card"><span><ArrowUpFromLine size={16}/> የወጪ ጥያቄዎች</span><strong>—</strong><small>የወጪ ጥያቄ ሰንጠረዥ ገና አልተፈጠረም</small></article>
-              <article className="admin-stat-card"><span><Layers3 size={16}/> የእቁብ ቡድኖች</span><strong>—</strong><small>የቡድን ሰንጠረዥ ገና አልተፈጠረም</small></article>
+              <article className="admin-stat-card"><span><Users size={16}/> ጠቅላላ አባላት</span><strong>{adminStats ? adminStats.total_users.toLocaleString('en-US') : (adminStatsError ? '!' : '…')}</strong><small>{adminStatsError ? 'መረጃውን ማግኘት አልተቻለም' : 'ከተመዘገቡ መለያዎች በቀጥታ'}</small></article>
+              <article className="admin-stat-card"><span><ArrowDownToLine size={16}/> በመጠባበቅ ላይ ያሉ ገቢዎች</span><strong>{adminStats ? adminStats.pending_deposits.toLocaleString('en-US') : (adminStatsError ? '!' : '…')}</strong><small>የማረጋገጫ የሚጠብቁ ጥያቄዎች</small></article>
+              <article className="admin-stat-card"><span><ArrowUpFromLine size={16}/> የወጪ ጥያቄዎች</span><strong>{adminStats ? adminStats.pending_withdrawals.toLocaleString('en-US') : (adminStatsError ? '!' : '…')}</strong><small>ለውሳኔ የሚጠብቁ ጥያቄዎች</small></article>
+              <article className="admin-stat-card"><span><Layers3 size={16}/> የእቁብ ቡድኖች</span><strong>{adminStats ? adminStats.total_groups.toLocaleString('en-US') : (adminStatsError ? '!' : '…')}</strong><small>በስርዓቱ የተመዘገቡ ቡድኖች</small></article>
             </div>
             <section className="admin-panel">
               <div className="admin-panel-heading"><div><h2>የአስተዳደር ማዕከል</h2><p>ዋና ዋና የመድረኩ አስተዳደር ክፍሎች</p></div><span className="admin-panel-tag">ADMIN</span></div>
