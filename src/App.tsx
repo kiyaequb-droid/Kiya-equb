@@ -151,19 +151,50 @@ function App() {
   if (session) {
     const displayName = String(session.user.user_metadata?.full_name || 'የኪያ አባል')
     return (
-      <main className="auth-page">
-        <header className="auth-header"><a className="brand" href="/"><img src={logo} alt="የኪያ እቁብ አርማ"/><span>ኪያ <b>እቁብ</b></span></a><button className="signout-link" onClick={() => void signOut()} disabled={loading}>ውጣ</button></header>
-        <section className="account-card home-card">
-          <div className="success-mark"><ShieldCheck size={28}/></div>
-          <p className="eyebrow">የአባል መነሻ ገጽ</p>
-          <h1>እንኳን ደህና መጡ፣ <em>{displayName}</em></h1>
-          <p className="auth-description">የኪያ እቁብ መለያዎ ንቁ ነው። የአባልነት መለያ ቁጥርዎ ከታች ይታያል።</p>
-          <div className="uid-box"><span>የአባልነት መለያ ቁጥር</span><strong>{memberCode || 'እየተጫነ ነው…'}</strong></div>
-          <p className="account-note">ይህንን አጭር መለያ ቁጥር ለኪያ እቁብ አባልነትዎ ይጠቀሙ። የይለፍ ቃልዎን ከማንም ጋር አያጋሩ።</p>
+      <main className="dashboard-page">
+        <header className="dashboard-header">
+          <a className="dashboard-brand" href="/"><img src={logo} alt="የኪያ እቁብ አርማ"/><span>ኪያ <b>እቁብ</b></span></a>
+          <div className="dashboard-header-right">
+            <span className="secure-label"><ShieldCheck size={14}/> ደህንነቱ የተጠበቀ</span>
+            <button className="dashboard-avatar" type="button" aria-label="መለያ">{displayName.trim().slice(0,1)}</button>
+            <button className="dashboard-signout" onClick={() => void signOut()} disabled={loading}>ውጣ</button>
+          </div>
+        </header>
+
+        <div className="dashboard-shell">
+          <section className="welcome-row">
+            <div><p className="dashboard-kicker">የአባል መነሻ ገጽ</p><h1>ሰላም፣ {displayName}</h1><p className="welcome-subtitle">የእቁብ እንቅስቃሴዎን እዚህ ይከታተሉ።</p></div>
+            <div className="member-chip"><span>የአባልነት ቁጥር</span><strong>{memberCode || 'እየተጫነ…'}</strong></div>
+          </section>
+
+          <section className="balance-card" aria-label="የሂሳብ ማጠቃለያ">
+            <div className="balance-card-top"><span>ጠቅላላ ቀሪ ሂሳብ</span><span className="balance-card-mark">KIYA <i>EQUB</i></span></div>
+            <div className="balance-amount">0.00 <small>ብር</small></div>
+            <div className="balance-card-bottom"><span>የአባል መለያ</span><strong>{memberCode || '— — — —'}</strong><span className="mastercard-mark" aria-hidden="true"><i/><b/></span></div>
+            <p className="balance-note">የቀሪ ሂሳብ መረጃ ከክፍያ ስርዓቱ ጋር ሲገናኝ ይዘምናል።</p>
+          </section>
+
+          <section className="dashboard-section">
+            <div className="section-heading"><div><h2>ፈጣን አገልግሎቶች</h2><p>የአባልነት አገልግሎቶችዎ</p></div></div>
+            <div className="quick-actions">
+              <button className="quick-action" type="button" disabled><span className="quick-icon"><ArrowDownToLine size={17}/></span><span>ገንዘብ አስገባ</span><small>በቅርቡ</small></button>
+              <button className="quick-action" type="button" disabled><span className="quick-icon"><ArrowUpFromLine size={17}/></span><span>ገንዘብ አውጣ</span><small>በቅርቡ</small></button>
+              <button className="quick-action" type="button" disabled><span className="quick-icon"><Users size={17}/></span><span>እቁቦቼ</span><small>በቅርቡ</small></button>
+            </div>
+          </section>
+
+          <section className="dashboard-section">
+            <div className="section-heading"><div><h2>የእቁብ ቡድኖች</h2><p>የተቀላቀሉባቸውን ቡድኖች እዚህ ያያሉ።</p></div><span className="quiet-count">0 ቡድኖች</span></div>
+            <div className="empty-panel"><span className="empty-icon"><Users size={19}/></span><div><strong>ገና የእቁብ ቡድን አልተገናኘም</strong><p>የእቁብ ቡድን ሲቀላቀሉ ዝርዝሩ እዚህ ይታያል።</p></div></div>
+          </section>
+
+          <section className="dashboard-section activity-section">
+            <div className="section-heading"><div><h2>የቅርብ ጊዜ እንቅስቃሴ</h2><p>የመዋጮና የክፍያ መዝገቦች</p></div><Clock3 size={17}/></div>
+            <div className="empty-activity">እስካሁን የተመዘገበ እንቅስቃሴ የለም።</div>
+          </section>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary-button" onClick={() => void signOut()} disabled={loading}>{loading ? 'እየወጡ ነው…' : 'ከመለያ ውጣ'} <ArrowRight size={17}/></button>
-        </section>
-        <footer className="auth-footer"><span>© 2026 ኪያ እቁብ</span><span>አንድነት ጥንካሬያችን ነው።</span><span>ብር · ኢትዮጵያ</span></footer>
+        </div>
+        <nav className="bottom-nav" aria-label="ዋና ምናሌ"><a className="selected" href="/"><LayoutDashboard size={17}/><span>መነሻ</span></a><button type="button" disabled><Users size={17}/><span>እቁብ</span></button><button type="button" disabled><History size={17}/><span>እንቅስቃሴ</span></button><button type="button" disabled><UserRound size={17}/><span>መለያ</span></button></nav>
       </main>
     )
   }
