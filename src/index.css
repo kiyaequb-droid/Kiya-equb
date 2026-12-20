@@ -131,3 +131,45 @@
  .chat-customers button{grid-template-columns:20px 1fr auto}
  .chat-customers button small{grid-column:3;grid-row:1}
 }
+
+
+/* Service request flow: buy, collect and intercity express. */
+.service-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 22px}
+.service-mode{display:flex;min-height:132px;flex-direction:column;align-items:flex-start;gap:9px;padding:16px;border:1px solid #e3e9df;border-radius:12px;background:linear-gradient(145deg,#fff,#f8faf6);color:#344234;text-align:left;box-shadow:0 3px 10px #24382408;cursor:pointer}
+.service-mode svg{width:23px;height:23px;padding:4px;box-sizing:content-box;border-radius:8px;background:#edf4e8;color:#678b52}
+.service-mode b{font-size:13px}
+.service-mode small{color:#7d897a;font-size:10px;line-height:1.45}
+.service-mode.active{border-color:#8ebc6b;background:linear-gradient(145deg,#f5faef,#eaf4e1);box-shadow:inset 0 1px 0 #fff,0 5px 14px #71995720}
+.service-mode.active svg{background:#dceccb;color:#527b3b}
+.service-request-list{display:grid;gap:14px;margin-top:22px}
+.service-request-card{display:grid;gap:15px}
+.service-request-details{display:grid;gap:7px;padding:13px;border:1px solid #e8eee5;border-radius:9px;background:#fafcf9}
+.service-request-details p{margin:0;color:#596658;font-size:11px;line-height:1.5}
+.service-request-details a{color:#648a4d;font-weight:700;text-decoration:none}
+.quote-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #e4ebdf;border-radius:11px;background:#f8fbf5}
+.quote-editor label{display:grid;gap:6px;color:#50604e;font-size:11px;font-weight:700}
+.quote-editor input{height:42px;min-width:0;padding:0 11px;border:1px solid #dfe7da;border-radius:8px;background:#fff;font-size:12px;color:#2b382b}
+.quote-editor .full-field{grid-column:1/-1}
+.quote-editor .quote-total{display:grid;align-content:center;gap:5px}
+.quote-total small{color:#7c8a78;font-size:10px}
+.quote-total strong{color:#31552a;font-size:21px}
+.quote-editor button{justify-self:start}
+.quote-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border:1px solid #e2ebdc;border-radius:11px;background:#f7fbf4}
+.quote-summary>div{display:grid;gap:4px}
+.quote-summary small{color:#82907e;font-size:10px}
+.quote-summary b{font-size:13px;color:#334331}
+.quote-summary .quote-total{padding-top:10px;border-top:1px solid #e1eadb}
+.quote-summary .quote-total strong{font-size:23px}
+.quote-summary p{grid-column:1/-1;margin:0;color:#758273;font-size:11px;line-height:1.5}
+.quote-summary button{grid-column:1/-1;justify-self:start}
+@media(max-width:720px){
+ .service-mode-grid{grid-template-columns:1fr;gap:8px}
+ .service-mode{min-height:unset;display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:10px;padding:12px}
+ .service-mode svg{grid-row:span 2}
+ .service-mode b{font-size:12px}
+ .service-mode small{font-size:10px}
+ .quote-editor{grid-template-columns:1fr}
+ .quote-editor .full-field{grid-column:auto}
+ .quote-editor button{width:100%;justify-content:center}
+ .quote-summary{gap:9px;padding:13px}
+}
