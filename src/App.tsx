@@ -76,7 +76,13 @@ function App() {
   const [locations, setLocations] = useState<Record<string, any>>({})
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
-  const [category, setCategory] = useState('Package')
+  const [category, setCategory] = useState('Food')
+  const [serviceType, setServiceType] = useState<'buy_and_deliver'|'collect_and_deliver'|'express_city_to_city'>('buy_and_deliver')
+  const [sellerPhone, setSellerPhone] = useState('')
+  const [sellerName, setSellerName] = useState('')
+  const [originCity, setOriginCity] = useState('')
+  const [destinationCity, setDestinationCity] = useState('')
+  const [serviceRequests, setServiceRequests] = useState<any[]>([])
   const [description, setDescription] = useState('')
   const [recipientName, setRecipientName] = useState('')
   const [recipientPhone, setRecipientPhone] = useState('')
@@ -118,6 +124,9 @@ function App() {
       if (o.error) throw o.error
       if (a.error) throw a.error
       setOrders((o.data || []) as Order[])
+      const { data: requestRows, error: requestError } = await supabase.from('yoya_service_requests').select('*').order('created_at',{ascending:false}).limit(200)
+      if (requestError) throw requestError
+      setServiceRequests(requestRows || [])
       setAgents((a.data || []) as Agent[])
       const { data: chatRows } = await supabase.from('yoya_chat_messages').select('*').order('created_at', { ascending: true }).limit(500)
       setChatMessages(chatRows || [])
@@ -151,6 +160,9 @@ function App() {
       const { data, error: queryError } = await supabase.from('delivery_orders').select('*').eq('customer_id', userId).order('created_at', { ascending: false })
       if (queryError) throw queryError
       setOrders((data || []) as Order[])
+      const { data: requestRows, error: requestError } = await supabase.from('yoya_service_requests').select('*').eq('customer_id',userId).order('created_at',{ascending:false}).limit(100)
+      if (requestError) throw requestError
+      setServiceRequests(requestRows || [])
       const { data: chatRows } = await supabase.from('yoya_chat_messages').select('*').eq('customer_id', userId).order('created_at', { ascending: true }).limit(300)
       setChatMessages(chatRows || [])
       const { data: cfg } = await supabase.from('yoya_settings').select('base_fee_etb,rate_per_km_etb,bank_name,account_name,account_number').eq('id', 1).single()
@@ -303,26 +315,37 @@ function App() {
   }
   async function createDelivery(event: FormEvent) {
     event.preventDefault()
-    if (!pickup || !destination) return setError('Share both pickup and destination locations before continuing.')
+    if (!session?.user.id) return
+    if (!recipientPhone.trim()) return setError('Enter the recipient phone number.')
+    if (serviceType !== 'express_city_to_city' && !destination) return setError('Share the recipient destination GPS location.')
+    if (serviceType === 'express_city_to_city' && (!originCity.trim() || !destinationCity.trim())) return setError('Enter both the sending city and destination city.')
     setBusy('create'); setError('')
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke('yoya-create-delivery', {
-        body: { pickup, destination, category, item_description: description, recipient_name: recipientName, recipient_phone: recipientPhone }
-      })
-      if (invokeError) {
-        const context = (invokeError as any).context
-        if (context instanceof Response) {
-          const payload = await context.clone().json().catch(() => null)
-          throw new Error(payload?.error || payload?.message || invokeError.message)
-        }
-        throw invokeError
-      }
-      if (data?.error) throw new Error(data.error)
-      setOrderResult(data); setDescription(''); setPickup(null); setDestination(null); setRecipientName(''); setRecipientPhone('')
-      await refresh('customer', session?.user.id)
-      notify('Delivery request created. Complete the bank transfer and upload your receipt.')
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not create delivery.') }
-    finally { setBusy('') }
+      const { data, error: insertError } = await supabase.from('yoya_service_requests').insert({customer_id:session.user.id,service_type:serviceType,category,item_description:description.trim(),seller_name:sellerName.trim()||null,seller_phone:sellerPhone.trim()||null,pickup_lat:pickup?.lat??null,pickup_lng:pickup?.lng??null,recipient_name:recipientName.trim(),recipient_phone:recipientPhone.trim(),destination_lat:destination?.lat??null,destination_lng:destination?.lng??null,origin_city:originCity.trim()||null,destination_city:destinationCity.trim()||null}).select('*').single()
+      if (insertError) throw insertError
+      setOrderResult({request:data}); setDescription(''); setPickup(null); setDestination(null); setRecipientName(''); setRecipientPhone(''); setSellerName(''); setSellerPhone('')
+      await refresh('customer',session.user.id)
+      notify('Request sent. YOYA will confirm details and send a quotation.')
+    } catch(e){setError(e instanceof Error?e.message:'Could not send your request.')}
+    finally{setBusy('')}
+  }
+  async function sendServiceQuote(request:any, productPrice:number, deliveryFee:number, note:string) {
+    const contribution=request.service_type==='buy_and_deliver'?Math.round(productPrice*50)/100:0
+    const total=Math.round((contribution+deliveryFee)*100)/100
+    setBusy('quote-'+request.id)
+    try {
+      const {error:quoteError}=await supabase.from('yoya_service_requests').update({product_price_etb:productPrice,customer_contribution_etb:contribution,delivery_fee_etb:deliveryFee,quote_total_etb:total,quote_note:note||null,quote_sent_at:new Date().toISOString(),status:'quote_sent',updated_at:new Date().toISOString()}).eq('id',request.id)
+      if(quoteError)throw quoteError
+      await supabase.from('yoya_chat_messages').insert({customer_id:request.customer_id,sender_id:session?.user.id,sender_role:'admin',message_type:'system',body:`YOYA quotation for #${shortId(request.id)}: product ${money(productPrice)}; your 50% share ${money(contribution)}; delivery ${money(deliveryFee)}; total due ${money(total)}. YOYA covers the other 50% of the product cost. ${note||''}`})
+      await refresh('admin',session?.user.id);notify('Quotation sent to customer.')
+    }catch(e){notify(e instanceof Error?e.message:'Could not send quotation.')}
+    finally{setBusy('')}
+  }
+  async function acceptServiceQuote(request:any) {
+    setBusy('accept-'+request.id)
+    try{const {error:acceptError}=await supabase.rpc('yoya_accept_service_quote',{p_request_id:request.id});if(acceptError)throw acceptError;await refresh('customer',session?.user.id);notify('Quotation accepted. YOYA will send payment instructions.')}
+    catch(e){notify(e instanceof Error?e.message:'Could not accept quotation.')}
+    finally{setBusy('')}
   }
   async function uploadReceipt(order: Order, file?: File) {
     if (!file || !session?.user.id) return
@@ -439,7 +462,7 @@ function App() {
   }), [orders, search, filter])
   const title = role === 'admin' ? 'Admin workspace' : role === 'agent' ? 'Agent workspace' : 'Your deliveries'
   const navItems = role === 'admin'
-    ? [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }, { id: 'orders', label: 'All deliveries', icon: ClipboardList }, { id: 'payments', label: 'Payment review', icon: Wallet }, { id: 'agents', label: 'Agents', icon: Bike }, { id: 'tracking', label: 'Live tracking', icon: Navigation }, { id: 'chat', label: 'Support inbox', icon: MessageCircle }, { id: 'settings', label: 'Pricing & bank', icon: Settings }]
+    ? [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }, { id: 'orders', label: 'All deliveries', icon: ClipboardList }, { id: 'requests', label: 'Service requests', icon: ClipboardList }, { id: 'payments', label: 'Payment review', icon: Wallet }, { id: 'agents', label: 'Agents', icon: Bike }, { id: 'tracking', label: 'Live tracking', icon: Navigation }, { id: 'chat', label: 'Support inbox', icon: MessageCircle }, { id: 'settings', label: 'Pricing & bank', icon: Settings }]
     : role === 'agent'
       ? [{ id: 'overview', label: 'My assigned jobs', icon: LayoutDashboard }, { id: 'tracking', label: 'Location sharing', icon: Navigation }]
       : [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }, { id: 'orders', label: 'Deliveries', icon: Package }, { id: 'chat', label: 'Chat with YOYA', icon: MessageCircle }, { id: 'account', label: 'Account', icon: UserCircle }, { id: 'market', label: 'Market', icon: Store }]
@@ -458,23 +481,27 @@ function App() {
           </aside>
           {mobileNav && <button className="nav-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
           <section className="main-panel">
-            <header className="workspace-topbar"><div className="topbar-leading"><button className="mobile-nav-trigger" onClick={() => setMobileNav(v => !v)} aria-label="Open navigation"><Menu size={19}/></button>{page !== 'overview' && <button className="back-button" onClick={() => { setPage('overview'); setMobileNav(false) }} title="Back to overview"><ArrowRight className="back-arrow" size={16}/> <span>Back</span></button>}<div><span className="top-kicker">YOYA DELIVERY / {role.toUpperCase()}</span><h1>{page === 'new' ? 'Create a delivery' : navItems.find(n => n.id === page)?.label || (page === 'new' ? 'Create a delivery' : title)}</h1></div></div><div className="topbar-right"><span className="secure-pill"><ShieldCheck size={14}/> Secure workspace</span><button className={refreshing?'icon-button is-spinning':'icon-button'} onClick={async () => { setRefreshing(true); try { await refresh() } catch(e) { notify(e instanceof Error?e.message:'Refresh failed') } finally { setRefreshing(false) } }} title="Refresh data" aria-label="Refresh data" disabled={refreshing}><RefreshCw size={16}/></button><span className="avatar top-avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span></div></header>
+            <header className="workspace-topbar"><div className="topbar-leading"><button className="mobile-nav-trigger" onClick={() => setMobileNav(v => !v)} aria-label="Open navigation"><Menu size={19}/></button><div><span className="top-kicker">YOYA DELIVERY / {role.toUpperCase()}</span><h1>{page === 'new' ? 'Request a service' : navItems.find(n => n.id === page)?.label || title}</h1></div></div><div className="topbar-right"><span className="secure-pill"><ShieldCheck size={14}/> Secure workspace</span><button className={refreshing?'icon-button is-spinning':'icon-button'} onClick={async () => { setRefreshing(true); try { await refresh() } catch(e) { notify(e instanceof Error?e.message:'Refresh failed') } finally { setRefreshing(false) } }} title="Refresh data" aria-label="Refresh data" disabled={refreshing}><RefreshCw size={16}/></button><span className="avatar top-avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span></div></header>
             <div className="page-content">
               {role === 'customer' && page === 'overview' && <CustomerOverview orders={orders} onNew={() => setPage('new')} onOrders={() => setPage('orders')} onMarket={() => setPage('market')} onLive={setCustomerLive} liveEnabled={liveEnabled} busy={busy}/>}
-              {role === 'customer' && page === 'new' && <section className="panel-card form-panel"><div className="panel-heading"><div><span className="eyebrow-small">NEW REQUEST</span><h2>Where should we take it?</h2><p>Share the pickup and recipient's destination using GPS.</p></div><span className="panel-icon"><Package/></span></div>
-                {orderResult ? <div className="success-result"><CheckCircle2 size={34}/><h3>Delivery request created</h3><p>Reference #{shortId(orderResult.order.id)} · {money(orderResult.order.total_price_etb)}</p><p>Transfer the exact amount to the account below, then upload your payment receipt from My deliveries.</p><BankDetails payment={orderResult.payment}/><button className="btn-primary" onClick={() => { setOrderResult(null); setPage('orders') }}>View my delivery <ArrowRight size={16}/></button></div> : <form onSubmit={createDelivery} className="delivery-form">
-                  <div className="form-grid"><label>What are you sending?<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c.name}>{c.name}</option>)}</select></label><label>Item description<input value={description} onChange={e => setDescription(e.target.value)} minLength={2} maxLength={500} required placeholder="Describe the item to be delivered"/></label><label>Recipient name <span className="optional">Optional</span><input value={recipientName} onChange={e => setRecipientName(e.target.value)} placeholder="Who will receive it?"/></label><label>Recipient phone <span className="optional">Optional</span><input value={recipientPhone} onChange={e => setRecipientPhone(e.target.value)} placeholder="+251..."/></label></div>
-                  <div className="location-grid"><LocationPicker title="Pickup location" description="Where should the agent collect your item?" point={pickup} onClick={() => captureLocation('pickup')} busy={busy === 'pickup'}/><LocationPicker title="Recipient destination" description="Capture the recipient's current GPS position." point={destination} onClick={() => captureLocation('destination')} busy={busy === 'destination'}/></div>
-                  <div className="notice-line"><AlertTriangle size={15}/> GPS works best outdoors. Ask the recipient to share their location from their phone if they are somewhere else.</div>
-                  {error && <p className="inline-error">{error}</p>}
-                  <button className="btn-primary btn-wide" disabled={busy === 'create'}>{busy === 'create' ? 'Calculating route & price…' : 'Calculate price & continue'} <ArrowRight size={16}/></button>
+              {role === 'customer' && page === 'new' && <section className="panel-card form-panel"><div className="panel-heading"><div><span className="eyebrow-small">YOYA SERVICE REQUEST</span><h2>What can we help you with?</h2><p>Tell us what you need. YOYA confirms details and sends your price before proceeding.</p></div><span className="panel-icon"><Package/></span></div>
+                {orderResult ? <div className="success-result"><CheckCircle2 size={34}/><h3>Request sent to YOYA</h3><p>Reference #{shortId(orderResult.request.id)}</p><p>Our team will contact the seller or pickup person, check the route and send your quotation in Chat. No payment is due until you review the quote.</p><button className="btn-primary" onClick={()=>{setOrderResult(null);setPage('orders')}}>View my requests <ArrowRight size={16}/></button></div> : <form onSubmit={createDelivery} className="delivery-form">
+                  <div className="service-mode-grid"><button type="button" className={serviceType==='buy_and_deliver'?'service-mode active':'service-mode'} onClick={()=>setServiceType('buy_and_deliver')}><ShoppingBag/><b>Buy & deliver</b><small>YOYA buys the item for you</small></button><button type="button" className={serviceType==='collect_and_deliver'?'service-mode active':'service-mode'} onClick={()=>setServiceType('collect_and_deliver')}><Package/><b>Collect & deliver</b><small>You already have an item elsewhere</small></button><button type="button" className={serviceType==='express_city_to_city'?'service-mode active':'service-mode'} onClick={()=>setServiceType('express_city_to_city')}><Truck/><b>Express city-to-city</b><small>Send between cities</small></button></div>
+                  <div className="form-grid"><label>What do you need? <select value={category} onChange={e=>setCategory(e.target.value)}>{['Food','Groceries','Clothes','Fruit & vegetables','Perfume & beauty','Electronics','Package','Documents','Other'].map(v=><option key={v}>{v}</option>)}</select></label><label className="full-field">Describe the item or product<input value={description} onChange={e=>setDescription(e.target.value)} minLength={2} maxLength={1000} required placeholder={serviceType==='buy_and_deliver'?'Example: Tibs, doro wot, special atakilt…':'Describe the item and handling instructions'}/></label>
+                    {serviceType!=='express_city_to_city'&&<><label>Seller / pickup person's name <span className="optional">Optional</span><input value={sellerName} onChange={e=>setSellerName(e.target.value)} placeholder="Shop, restaurant or person's name"/></label><label>Seller / pickup phone <span className="optional">Optional</span><input value={sellerPhone} onChange={e=>setSellerPhone(e.target.value)} placeholder="+251…"/></label></>}
+                    <label>Recipient name<input value={recipientName} onChange={e=>setRecipientName(e.target.value)} required placeholder="Who should receive it?"/></label><label>Recipient phone<input value={recipientPhone} onChange={e=>setRecipientPhone(e.target.value)} required placeholder="+251…"/></label>
+                    {serviceType==='express_city_to_city'&&<><label>Sending city<input value={originCity} onChange={e=>setOriginCity(e.target.value)} required placeholder="e.g. Bule Hora"/></label><label>Destination city<input value={destinationCity} onChange={e=>setDestinationCity(e.target.value)} required placeholder="e.g. Shashamane"/></label></>}
+                  </div>
+                  {serviceType!=='express_city_to_city'&&<div className="location-grid"><LocationPicker title="Recipient destination" description="Share the recipient's current GPS location. YOYA can call to confirm." point={destination} onClick={()=>captureLocation('destination')} busy={busy==='destination'}/>{serviceType==='collect_and_deliver'&&<LocationPicker title="Pickup location (if known)" description="Optional. Otherwise YOYA will call the pickup person." point={pickup} onClick={()=>captureLocation('pickup')} busy={busy==='pickup'}/>}</div>}
+                  <div className="notice-line"><AlertTriangle size={15}/> No payment is requested now. YOYA confirms the product or pickup details, calculates the route where possible, and sends a quotation first.</div>{error&&<p className="inline-error">{error}</p>}<button className="btn-primary btn-wide" disabled={busy==='create'}>{busy==='create'?'Sending request…':'Send request to YOYA'} <ArrowRight size={16}/></button>
                 </form>}</section>}
-              {role === 'customer' && page === 'orders' && <OrderList orders={visibleOrders} role={role} onUpload={uploadReceipt} busy={busy} onLive={setCustomerLive} liveEnabled={liveEnabled}/>}
+              {role === 'customer' && page === 'orders' && <><OrderList orders={visibleOrders} role={role} onUpload={uploadReceipt} busy={busy} onLive={setCustomerLive} liveEnabled={liveEnabled}/><CustomerServiceRequests requests={serviceRequests} busy={busy} onAccept={acceptServiceQuote}/></>}
               {role === 'customer' && page === 'chat' && <ChatPanel messages={chatMessages} userId={session.user.id} draft={chatDraft} setDraft={setChatDraft} onSend={sendChatMessage} onShareLocation={sendChatLocation} busy={busy}/>}
               {role === 'customer' && page === 'account' && <AccountPanel name={profileName} email={session.user.email || ''} onSignOut={signOut}/>}
               {role === 'customer' && page === 'market' && <MarketComingSoon onDelivery={ () => setPage('new') }/>}
               {role === 'admin' && page === 'overview' && <AdminOverview stats={stats} orders={orders} agents={agents} onNavigate={setPage}/>}
               {role === 'admin' && page === 'orders' && <AdminOrders orders={visibleOrders} agents={agents} selectedAgent={selectedAgent} setSelectedAgent={setSelectedAgent} onAssign={assignAgent} busy={busy} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} onRefresh={() => refresh('admin', session.user.id)}/>}
+              {role === 'admin' && page === 'requests' && <AdminServiceRequests requests={serviceRequests} busy={busy} onQuote={sendServiceQuote}/>}
               {role === 'admin' && page === 'payments' && <PaymentReview orders={orders.filter(o => o.payment_status === 'submitted')} notes={reviewNotes} setNotes={setReviewNotes} onOpen={openReceipt} onReview={reviewPayment} busy={busy}/>}
               {role === 'admin' && page === 'agents' && <AgentManagement agents={agents} email={agentEmail} setEmail={setAgentEmail} phone={agentPhone} setPhone={setAgentPhone} onAdd={addAgent} onToggle={toggleAgent} busy={busy}/>}
               {role === 'admin' && page === 'tracking' && <LiveTracking orders={orders.filter(o => ['assigned','agent_en_route_pickup','picked_up','in_transit'].includes(o.status))} agents={agents} locations={locations}/>}
@@ -550,6 +577,9 @@ function MarketComingSoon({onDelivery}:any) {
   return <section className="market-coming panel-card"><span className="market-coming-icon"><Store size={28}/></span><span className="eyebrow-small">YOYA MARKET</span><h2>A new way to shop locally.</h2><p>Food, groceries, fashion, perfume and everyday products from local businesses — delivered to your door.</p><div className="market-category-list"><span>Food & meals</span><span>Groceries</span><span>Fashion & accessories</span><span>Perfume & beauty</span><span>Home & lifestyle</span></div><div className="market-coming-badge">COMING SOON</div><button className="btn-primary" onClick={onDelivery}>Need something delivered today? <ArrowRight size={15}/></button></section>
 }
 
+function CustomerServiceRequests({requests,busy,onAccept}:any){return <section className="panel-card service-request-list"><div className="section-row"><div><h3>My service requests</h3><p>Quotes and progress from YOYA.</p></div></div>{requests.length?requests.map((r:any)=><article className="service-request-card" key={r.id}><div className="order-head"><div><span className="order-ref">REQUEST #{shortId(r.id)}</span><h3>{r.item_description}</h3><small>{r.service_type.replaceAll('_',' ')} · {formatDate(r.created_at)}</small></div><Status value={r.status}/></div>{r.status==='quote_sent'?<div className="quote-summary"><div><small>Item price</small><b>{money(r.product_price_etb)}</b></div><div><small>Your 50% share</small><b>{money(r.customer_contribution_etb)}</b></div><div><small>Delivery</small><b>{money(r.delivery_fee_etb)}</b></div><div className="quote-total"><small>Total due</small><strong>{money(r.quote_total_etb)}</strong></div><p>YOYA covers the other 50% of the item price for Buy & Deliver requests. {r.quote_note||''}</p><button className="btn-primary" disabled={busy==='accept-'+r.id} onClick={()=>onAccept(r)}>Accept quotation <ArrowRight size={15}/></button></div>:<p className="muted-copy">{r.status==='submitted'?'YOYA is reviewing your request. Your quotation will appear here and in Chat.':r.status==='accepted'?'You accepted the quotation. YOYA will send payment instructions in Chat.':'Status: '+r.status}</p>}</article>):<EmptyState icon={ClipboardList} title="No service requests yet" text="Your buy, collect and express requests will appear here."/>}</section>}
+function AdminServiceRequests({requests,busy,onQuote}:any){return <><div className="welcome-row"><div><span className="eyebrow-small">CUSTOMER REQUESTS</span><h2>Review and quote services.</h2><p>Confirm seller or pickup details, then send the customer a clear quotation.</p></div></div>{requests.length?<div className="service-request-list">{requests.map((r:any)=><AdminServiceRequestCard key={r.id} request={r} busy={busy} onQuote={onQuote}/>)}</div>:<EmptyState icon={ClipboardList} title="No new service requests" text="Customer requests will arrive here."/>}</>}
+function AdminServiceRequestCard({request:r,busy,onQuote}:any){const [product,setProduct]=useState(r.product_price_etb??0);const [delivery,setDelivery]=useState(r.delivery_fee_etb??0);const [note,setNote]=useState(r.quote_note??'');const contribution=r.service_type==='buy_and_deliver'?Number(product||0)*.5:0;return <article className="panel-card service-request-card"><div className="order-head"><div><span className="order-ref">#{shortId(r.id)} · {r.service_type.replaceAll('_',' ')}</span><h3>{r.item_description}</h3><small>{formatDate(r.created_at)} · Customer {shortId(r.customer_id)}</small></div><Status value={r.status}/></div><div className="service-request-details"><p><b>Recipient:</b> {r.recipient_name} · <a href={'tel:'+r.recipient_phone}>{r.recipient_phone}</a></p>{r.seller_name&&<p><b>Seller / pickup:</b> {r.seller_name} · {r.seller_phone||'No phone provided'}</p>}{r.destination_lat!=null&&<p><b>Destination GPS:</b> {pointText(r.destination_lat,r.destination_lng)} · <a href={mapUrl(r.destination_lat,r.destination_lng)} target="_blank" rel="noreferrer">Open map</a></p>}{r.pickup_lat!=null&&<p><b>Pickup GPS:</b> {pointText(r.pickup_lat,r.pickup_lng)} · <a href={mapUrl(r.pickup_lat,r.pickup_lng)} target="_blank" rel="noreferrer">Open map</a></p>}{r.origin_city&&<p><b>Route:</b> {r.origin_city} → {r.destination_city}</p>}</div>{['submitted','quote_sent'].includes(r.status)&&<form className="quote-editor" onSubmit={e=>{e.preventDefault();onQuote(r,Number(product),Number(delivery),note)}}><label>Product price (ETB)<input type="number" min="0" step="0.01" value={product} onChange={e=>setProduct(Number(e.target.value))}/></label><label>Delivery fee (ETB)<input type="number" min="0" step="0.01" value={delivery} onChange={e=>setDelivery(Number(e.target.value))}/></label><label className="full-field">Quote note<input value={note} onChange={e=>setNote(e.target.value)} placeholder="Seller confirmation, route notes, timing…"/></label><div className="quote-total"><small>Customer pays (50% product + delivery)</small><strong>{money(contribution+Number(delivery||0))}</strong></div><button className="btn-primary" disabled={busy==='quote-'+r.id||Number(delivery)<0||Number(product)<0}>{busy==='quote-'+r.id?'Sending…':'Send quotation to customer'} <Send size={15}/></button></form>}</article>)}</div>:null}</>}
 function Metric({icon:Icon,label,value}:any){return <div className="metric-card"><span><Icon size={18}/></span><div><small>{label}</small><strong>{value ?? '—'}</strong></div></div>}
 function EmptyState({icon:Icon,title,text,action,onClick}:any){return <div className="empty-state"><span><Icon size={25}/></span><h3>{title}</h3><p>{text}</p>{action&&<button className="btn-primary btn-small" onClick={onClick}>{action} <ArrowRight size={14}/></button>}</div>}
 function LocationPicker({title,description,point,onClick,busy}:any){return <div className={point?'location-picker captured':'location-picker'}><div className="location-top"><span className="location-pin"><MapPin size={18}/></span><div><b>{title}</b><small>{description}</small></div></div>{point?<div className="location-coords"><CheckCircle2 size={15}/> {pointText(point.lat,point.lng)} <small>±{Math.round(point.accuracy || 0)}m</small></div>:<div className="location-empty">GPS location not shared yet</div>}<button type="button" className="btn-outline btn-wide" onClick={onClick} disabled={busy}><LocateFixed size={16}/>{busy?'Detecting location…':point?'Update location':'Share current location'}</button></div>}
