@@ -838,8 +838,14 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
   useEffect(()=>{if(order&&!active.some((o:Order)=>o.id===selected))setSelected(order.id)},[order?.id,selected])
   const agent=order?locations?.[order.id]?.agent:null
   const destination=order?{lat:Number(order.destination_lat),lng:Number(order.destination_lng)}:null
+  const pickup=order?{lat:Number(order.pickup_lat),lng:Number(order.pickup_lng)}:null
   const hasDestination=!!destination&&Number.isFinite(destination.lat)&&Number.isFinite(destination.lng)
+  const hasPickup=!!pickup&&Number.isFinite(pickup.lat)&&Number.isFinite(pickup.lng)
   const hasAgent=!!agent&&Number.isFinite(agent.lat)&&Number.isFinite(agent.lng)
+  const headingToPickup=!!order&&['assigned','agent_en_route_pickup'].includes(order.status)
+  const routeTarget=headingToPickup?pickup:destination
+  const hasRouteTarget=headingToPickup?hasPickup:hasDestination
+  const routeUrl=hasAgent&&hasRouteTarget?'https://maps.google.com/maps?saddr='+agent.lat+','+agent.lng+'&daddr='+routeTarget!.lat+','+routeTarget!.lng+'&output=embed':hasRouteTarget?'https://maps.google.com/maps?q='+routeTarget!.lat+','+routeTarget!.lng+'&z=16&output=embed':null
   const accuracy=Number(agent?.accuracy_m||0)
   const stale=agent?.updated_at?Date.now()-new Date(agent.updated_at).getTime()>45000:false
   const weak=hasAgent&&(accuracy>100||stale)
@@ -873,14 +879,9 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
       <div className="driver-top-actions"><span className="driver-online"><i/> Online</span><button className="driver-icon-btn" onClick={()=>setDark(v=>!v)} aria-label="Toggle map theme" title="Toggle map theme">{dark?<span>☀</span>:<span>☾</span>}</button><button className="driver-icon-btn" onClick={onSignOut} aria-label="Sign out" title="Sign out"><LogOut size={17}/></button></div>
     </header>
     <section className="driver-map-stage" aria-label="Live delivery map">
-      <div className="driver-map-canvas">
-        {world?<div key={recenter} className="driver-map-plane" style={{transform:'perspective(1000px) rotateX(48deg) rotateZ('+(-heading)+'deg)'}}>
-          {tiles.map((t:any)=><img key={t.key} className="driver-map-tile" draggable={false} src={'https://tile.openstreetmap.org/'+zoom+'/'+t.x+'/'+t.y+'.png'} alt="" style={{left:'calc(50% + '+t.dx+'px)',top:'calc(50% + '+t.dy+'px)'}}/>)}
-          {hasDestination&&<svg className="driver-route-svg" style={{left:'calc(50% + '+(Math.min(0,dx)-40)+'px)',top:'calc(50% + '+(Math.min(0,dy)-40)+'px)'}} width={Math.abs(dx)+80} height={Math.abs(dy)+80} viewBox={(Math.min(0,dx)-40)+' '+(Math.min(0,dy)-40)+' '+(Math.abs(dx)+80)+' '+(Math.abs(dy)+80)} overflow="visible"><line x1="0" y1="0" x2={dx} y2={dy} stroke="#f2b705" strokeWidth="10" strokeLinecap="round" opacity=".96"/><line x1="0" y1="0" x2={dx} y2={dy} stroke="#fff1a8" strokeWidth="2" strokeLinecap="round" opacity=".7"/></svg>}
-          {hasDestination&&<div className="driver-destination-pin" style={{left:'calc(50% + '+dx+'px)',top:'calc(50% + '+dy+'px)'}}><span className="driver-pin-pulse"/><MapPin size={29} fill="#f2b705" stroke="#1f2a24" strokeWidth={1.8}/></div>}
-          {hasAgent&&<div className="driver-agent-marker" style={{left:'50%',top:'50%',transform:'translate(-50%,-50%) rotate('+heading+'deg)'}}><span className="driver-agent-halo"/><Navigation size={25} fill="#1b6b4a" stroke="#fff" strokeWidth={2.2}/></div>}
-        </div>:<div className="driver-map-empty"><MapPin size={32}/><b>Waiting for GPS location</b><span>Allow location access to load your live map.</span></div>}
-        <div className="driver-map-vignette"/>
+      <div className="driver-map-canvas driver-live-map">
+        {routeUrl?<iframe key={order?.id+'-'+order?.status+'-'+(hasAgent?agent.lat.toFixed(5)+','+agent.lng.toFixed(5):'no-gps')} title="Live delivery road route" loading="eager" allowFullScreen src={routeUrl}/>:<div className="driver-map-empty"><MapPin size={32}/><b>{!order?'Waiting for a delivery':headingToPickup?'Pickup pin unavailable':'Customer destination pin unavailable'}</b><span>{!order?'Your next assigned job will appear here.':'YOYA needs a valid map pin before it can draw the route.'}</span></div>}
+        <div className="driver-map-route-label"><span className="driver-map-caption"><span/> {headingToPickup?'ROUTE TO PICKUP':'ROUTE TO CUSTOMER'}</span>{hasAgent&&<small>Live GPS · {agent.lat.toFixed(5)}, {agent.lng.toFixed(5)}</small>}</div>
       </div>
       <div className="driver-map-tools"><span className="driver-map-caption"><span/> LIVE MAP</span><button className="driver-recenter" onClick={()=>setRecenter(v=>v+1)}><Navigation size={15}/> Re-center</button></div>
       <div className="driver-map-attribution">© OpenStreetMap contributors</div>
@@ -893,7 +894,7 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
         <div className="driver-trip-stats"><div><strong>{distanceLeft==null?'—':distanceLeft>=1000?(distanceLeft/1000).toFixed(1)+' km':Math.round(distanceLeft)+' m'}</strong><small>Distance remaining*</small></div><div><strong>{eta==null?'—':eta+' min'}</strong><small>Estimated time</small></div><div><strong>{order.status==='in_transit'?'En route':order.status==='delivered'?'Done':'Active'}</strong><small>Job status</small></div></div>
         <div className="driver-address-row"><span className="driver-address-icon"><MapPin size={18}/></span><span><small>SHARED CUSTOMER GPS PIN</small><b>{hasDestination?destination.lat.toFixed(5)+', '+destination.lng.toFixed(5):'Customer pin unavailable'}</b><em>{order.recipient_note||'Use the shared pin and call the customer if you need help finding the exact meeting point.'}</em></span></div>
         {expanded&&<div className="driver-expanded-details"><div><small>ITEM</small><b>{order.item_description}</b></div><div><small>RECIPIENT PHONE</small><b>{callNumber||'Not provided'}</b></div><div><small>PICKUP POINT</small><b>{Number.isFinite(Number(order.pickup_lat))?Number(order.pickup_lat).toFixed(5)+', '+Number(order.pickup_lng).toFixed(5):'Not provided'}</b></div>{order.pickup_note&&<p>{order.pickup_note}</p>}<small>*Remaining distance is a straight-line GPS estimate, not a road-route recalculation.</small></div>}
-        <div className="driver-action-row">{callNumber?<a className="driver-call-btn" href={'tel:'+callNumber}><Phone size={19}/> Call customer</a>:<button className="driver-call-btn is-disabled" disabled><Phone size={19}/> No phone number</button>}<button className="driver-main-action" disabled={!next||busy==='status-'+order.id} onClick={action}>{busy==='status-'+order.id?'Updating…':nextLabel}<ArrowRight size={19}/></button></div>
+        <div className="driver-action-row">{callNumber?<button type="button" className="driver-call-btn" onClick={async()=>{try{await navigator.clipboard.writeText(String(callNumber))}catch{}window.location.href='tel:'+String(callNumber).replace(/[^+0-9]/g,'')}}><Phone size={19}/> Copy number & call</button>:<button className="driver-call-btn is-disabled" disabled><Phone size={19}/> No phone number</button>}<button className="driver-main-action" disabled={!next||busy==='status-'+order.id} onClick={action}>{busy==='status-'+order.id?'Updating…':next==='delivered'?'Mark delivered':nextLabel}<ArrowRight size={19}/></button></div>
       </>:<div className="driver-no-job"><span><Bike size={28}/></span><h2>No assigned deliveries</h2><p>Your next job will appear here when YOYA operations assigns it to your account.</p><button onClick={onSignOut}>Sign out</button></div>}
     </section>
   </main>
