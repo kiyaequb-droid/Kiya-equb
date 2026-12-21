@@ -442,11 +442,13 @@ function App() {
         const { error: rpcError } = await supabase.rpc(balance ? 'customer_submit_balance_payment' : 'customer_submit_payment', { p_order_id: order.id, p_receipt_path: path })
         if (rpcError) throw new Error('Payment submission: ' + rpcError.message)
       }
-      const { error: chatError } = await supabase.from('yoya_chat_messages').insert({
-        customer_id: order.customer_id, sender_id: session.user.id, sender_role: 'customer',
-        message_type: 'payment_receipt', body: path
-      })
-      if (chatError) throw new Error('Receipt saved, but chat sharing failed: ' + chatError.message)
+      if (!balance) {
+        const { error: chatError } = await supabase.from('yoya_chat_messages').insert({
+          customer_id: order.customer_id, sender_id: session.user.id, sender_role: 'customer',
+          message_type: 'payment_receipt', body: path
+        })
+        if (chatError) throw new Error('Receipt saved, but chat sharing failed: ' + chatError.message)
+      }
       await refresh('customer', session.user.id)
       setPage('chat')
       notify('Receipt shared with YOYA Support. They will verify the payment.')
