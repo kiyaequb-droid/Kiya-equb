@@ -932,3 +932,107 @@
 .driver-map-route-label .driver-map-caption>span{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#20a15c;box-shadow:0 0 0 4px #20a15c22}
 .driver-map-tools{pointer-events:none}
 .driver-map-tools .driver-recenter{pointer-events:auto}
+
+
+/* YOYA unified visual system: landing, authentication and every signed-in role */
+:root{
+  --yoya-ink:#142238;--yoya-muted:#657386;--yoya-lime:#c7f36b;
+  --yoya-green:#38704b;--yoya-paper:#f7f8f3;--yoya-line:#dfe8d8;
+}
+@keyframes yoyaPageEnter{from{opacity:0;transform:translateY(16px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes yoyaSoftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes yoyaGlowDrift{0%,100%{opacity:.38;transform:translate3d(0,0,0) scale(1)}50%{opacity:.7;transform:translate3d(12px,-8px,0) scale(1.08)}}
+
+/* Login / signup: exact landing-page palette and dimensional package art */
+.yoya-auth-backdrop{background:radial-gradient(ellipse at 20% 15%,#bce98735,transparent 42%),rgba(12,27,38,.82);backdrop-filter:blur(18px)}
+.yoya-auth-modal{border:1px solid #ffffffa8;border-radius:25px;background:linear-gradient(145deg,#fff,#f2f6ec);box-shadow:0 38px 110px #07132375,0 7px 0 #10233a;animation:yoyaPageEnter .55s cubic-bezier(.2,.8,.2,1) both}
+.yoya-auth-modal .auth-visual{background:radial-gradient(ellipse at 75% 50%,#426d4d 0%,#254b39 34%,transparent 72%),linear-gradient(145deg,#142238,#1b3b30)}
+.yoya-auth-modal .brand-truck-mark,.yoya-auth-modal .auth-cube,.yoya-auth-modal .auth-truck,.yoya-auth-modal .auth-art-pin{background:linear-gradient(145deg,#d5ff83,#9bdc42);color:#173525;border-color:#e4ffc0;box-shadow:0 5px 0 #6b9d3b,0 13px 25px #061b1670,inset 7px 7px 12px #fff9}
+.yoya-auth-modal .brand-word span,.yoya-auth-modal .auth-visual-kicker{color:#c7f36b}
+.yoya-auth-modal .auth-orbit{border-color:#c7f36b55}
+.yoya-auth-modal .auth-form-side{background:radial-gradient(ellipse at 90% 5%,#e5f4d4 0%,transparent 42%),linear-gradient(145deg,#fff,#f4f7ef)}
+.yoya-auth-modal .auth-form-side>.eyebrow-small{color:#4d7550}
+.yoya-auth-modal .auth-form-side h2{color:#142238}
+.yoya-auth-modal .auth-form-side label{color:#344b3a}
+.yoya-auth-modal .auth-form-side input{border:1px solid #dce7d6;border-radius:11px;background:linear-gradient(145deg,#fff,#f7faf4);box-shadow:inset 0 2px 5px #17351a08;transition:border-color .2s,box-shadow .2s,transform .2s}
+.yoya-auth-modal .auth-form-side input:focus{border-color:#91c85c;box-shadow:0 0 0 4px #c7f36b35;transform:translateY(-1px)}
+.yoya-auth-modal .auth-form-side .btn-primary{border:1px solid #a8df50;border-radius:12px;background:linear-gradient(145deg,#d5ff83,#b7eb5c);color:#183325;box-shadow:0 4px 0 #80b83b,0 10px 22px #284f2520}
+.yoya-auth-modal .auth-switch button{color:#38704b}
+.yoya-auth-modal .modal-close{border-radius:11px}
+.yoya-auth-modal .auth-visual-art{perspective:800px}
+.yoya-auth-modal .auth-cube{animation:yoyaFloat 4.8s ease-in-out infinite}
+.yoya-auth-modal .auth-truck{animation:yoyaSoftFloat 3.6s ease-in-out infinite}
+.yoya-auth-modal .auth-visual:after{content:"";position:absolute;width:260px;height:260px;right:-120px;bottom:-130px;border-radius:50%;background:#c7f36b24;filter:blur(5px);animation:yoyaGlowDrift 7s ease-in-out infinite;pointer-events:none}
+
+/* Admin and customer workspaces share the landing hero's paper, navy and lime palette */
+.workspace{background:radial-gradient(ellipse at 88% 4%,#e5f3d8 0%,transparent 33%),linear-gradient(145deg,#f8faf5,#f0f4eb);color:var(--yoya-ink)}
+.sidebar{background:radial-gradient(ellipse at 15% 0%,#31553d 0%,transparent 42%),linear-gradient(160deg,#142238,#172d27 72%,#10221d);border-right:1px solid #ffffff14;box-shadow:12px 0 38px #14223812}
+.sidebar .brand-symbol{background:linear-gradient(145deg,#d7ff85,#9bdc42);color:#173525;box-shadow:0 4px 0 #6e9f3c,0 9px 20px #06170f55}
+.side-link{border:1px solid transparent;border-radius:11px;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
+.side-link:hover{transform:translateX(3px);background:#ffffff12;border-color:#ffffff12}
+.side-link.active{background:linear-gradient(110deg,#c7f36b22,#c7f36b0a);color:#c7f36b;border-color:#c7f36b2e;box-shadow:inset 3px 0 #c7f36b,0 7px 18px #07170d20}
+.main-panel{background:transparent}
+.workspace-topbar{position:relative;overflow:hidden;background:rgba(250,252,247,.84);border-bottom:1px solid #dfe8d8;backdrop-filter:blur(18px);box-shadow:0 8px 28px #1a35200a}
+.workspace-topbar:after{content:"";position:absolute;right:12%;top:-95px;width:190px;height:190px;border-radius:50%;background:#c7f36b28;filter:blur(30px);pointer-events:none}
+.workspace-topbar h1{color:#142238}
+.top-kicker{color:#66806a}
+.secure-pill{border-color:#d9e8cf;background:linear-gradient(145deg,#fff,#f1f7e9);color:#46634a;box-shadow:0 3px 0 #e3ecdc}
+.icon-button,.mobile-nav-trigger{border-color:#dce8d5;border-radius:10px;background:linear-gradient(145deg,#fff,#edf5e6);color:#355b3c;box-shadow:0 3px 0 #dce8d5,0 7px 14px #213d2510;transition:transform .2s,box-shadow .2s}
+.icon-button:hover,.mobile-nav-trigger:hover{transform:translateY(-2px);box-shadow:0 5px 0 #dce8d5,0 11px 18px #213d2518}
+.page-content{animation:yoyaPageEnter .5s cubic-bezier(.2,.8,.2,1) both}
+.page-content>*{animation:yoyaPageEnter .55s cubic-bezier(.2,.8,.2,1) both}
+.page-content>*:nth-child(2){animation-delay:.05s}.page-content>*:nth-child(3){animation-delay:.1s}.page-content>*:nth-child(4){animation-delay:.15s}
+.page-content .panel-card,.page-content .metric-card,.page-content .order-card,.page-content .request-card,.page-content .chat-panel,.page-content .admin-shortcuts button,.page-content .agent-row,.page-content .payment-card,.page-content .section-card{
+  border-color:#dfe8d8;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(244,248,239,.96));box-shadow:0 2px 0 #e5eddf,0 12px 28px #203b2510;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease
+}
+.page-content .panel-card:hover,.page-content .metric-card:hover,.page-content .order-card:hover,.page-content .request-card:hover,.page-content .admin-shortcuts button:hover,.page-content .agent-row:hover{
+  transform:translateY(-3px);border-color:#c5dfad;box-shadow:0 4px 0 #dce9d2,0 18px 34px #203b2518
+}
+.page-content h2,.page-content h3{color:#142238}
+.page-content .eyebrow-small,.page-content .section-row p{color:#66806a}
+.page-content .btn-primary{border:1px solid #a8df50;border-radius:11px;background:linear-gradient(145deg,#d5ff83,#b7eb5c);color:#183325;box-shadow:0 4px 0 #80b83b,0 9px 18px #284f2520}
+.page-content .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 #80b83b,0 13px 23px #284f2528}
+.page-content .btn-outline{border-color:#d7e5d0;border-radius:10px;background:linear-gradient(145deg,#fff,#f1f7ec);color:#355b3c;box-shadow:0 3px 0 #dce8d5,0 7px 14px #203b2510}
+.page-content input,.page-content select,.page-content textarea{border-color:#dce7d6;border-radius:10px;background:linear-gradient(145deg,#fff,#f7faf4);transition:border-color .2s,box-shadow .2s}
+.page-content input:focus,.page-content select:focus,.page-content textarea:focus{border-color:#91c85c;box-shadow:0 0 0 4px #c7f36b35}
+.workspace-footer{border-color:#dfe8d8;color:#718071}
+
+/* Agent view: same YOYA visual language, with a glassy navigation overlay */
+.yoya-driver-screen{--driver-green:#38704b;--driver-yellow:#c7f36b;--driver-paper:#f7f8f3;--driver-ink:#142238;background:radial-gradient(ellipse at 90% 0%,#e4f3d2 0%,transparent 38%),#f7f8f3}
+.driver-topbar{background:rgba(248,250,244,.9);border-bottom:1px solid #dfe8d8;backdrop-filter:blur(18px);box-shadow:0 8px 26px #14223814}
+.driver-brand{color:#142238}
+.driver-brand-icon{background:linear-gradient(145deg,#d7ff85,#9bdc42);color:#173525;box-shadow:0 4px 0 #6e9f3c,0 9px 18px #244d2b20}
+.driver-online{border-color:#d5e9c8;background:linear-gradient(145deg,#fff,#eff7e8);color:#38704b}
+.driver-icon-btn{border-color:#dce8d5;border-radius:11px;background:linear-gradient(145deg,#fff,#edf5e6);color:#355b3c;box-shadow:0 3px 0 #dce8d5,0 7px 14px #213d2510;transition:transform .2s,box-shadow .2s}
+.driver-icon-btn:hover{transform:translateY(-2px);box-shadow:0 5px 0 #dce8d5,0 11px 18px #213d2518}
+.driver-map-tools .driver-map-caption,.driver-recenter,.driver-map-route-label{border-color:#dce8d5;background:rgba(250,252,247,.91);color:#294b35;box-shadow:0 8px 22px #14223816;backdrop-filter:blur(14px)}
+.driver-recenter{border-radius:12px}
+.driver-sheet{border:1px solid #ffffffb8;border-radius:24px 24px 0 0;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(243,248,237,.97));box-shadow:0 -18px 55px #14223822;backdrop-filter:blur(18px)}
+.driver-job-heading h1{color:#142238}
+.driver-main-action{border:1px solid #a8df50;border-radius:12px;background:linear-gradient(145deg,#d5ff83,#b7eb5c);color:#183325;box-shadow:0 4px 0 #80b83b,0 9px 18px #284f2520;transition:transform .2s,box-shadow .2s}
+.driver-main-action:hover{transform:translateY(-2px);box-shadow:0 6px 0 #80b83b,0 13px 23px #284f2528}
+.driver-call-btn{border-color:#d8e5d0;border-radius:12px;background:linear-gradient(145deg,#fff,#eff6e9);color:#355b3c;box-shadow:0 3px 0 #dce8d5}
+.driver-address-row{border-color:#dce8d5;border-radius:14px;background:linear-gradient(145deg,#fff,#f1f7eb)}
+.driver-trip-stats>div{border-color:#dce8d5;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f7ec);box-shadow:inset 0 1px 0 #fff,0 5px 14px #1b39200a}
+.driver-map-legend{border-color:#dce8d5}
+.driver-map-route-label{border-radius:13px}
+.driver-sheet{animation:yoyaPageEnter .55s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:760px){
+ .yoya-auth-backdrop{padding:12px}
+ .yoya-auth-modal{grid-template-columns:1fr;width:min(520px,100%);min-height:0;max-height:calc(100dvh - 24px);overflow:auto;border-radius:20px}
+ .yoya-auth-modal .auth-visual{min-height:230px;padding:22px 23px 18px}
+ .yoya-auth-modal .auth-visual-kicker{margin-top:25px}
+ .yoya-auth-modal .auth-visual h2{font-size:28px;margin:10px 0 6px}
+ .yoya-auth-modal .auth-visual>p{font-size:10px}
+ .yoya-auth-modal .auth-visual-art{position:absolute;right:-22px;bottom:0;width:45%;min-height:150px;opacity:.75;pointer-events:none}
+ .yoya-auth-modal .auth-visual>small{display:none}
+ .yoya-auth-modal .auth-form-side{padding:30px 23px 25px}
+ .yoya-auth-modal .auth-form-side h2{font-size:24px}
+ .workspace{background:linear-gradient(145deg,#f8faf5,#eef4e8)}
+ .sidebar{box-shadow:18px 0 55px #07132355}
+ .page-content .panel-card,.page-content .metric-card,.page-content .order-card,.page-content .request-card{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .page-content,.page-content>*,.yoya-auth-modal,.yoya-auth-modal .auth-cube,.yoya-auth-modal .auth-truck,.driver-sheet{animation:none!important}
+ .page-content .panel-card,.page-content .metric-card,.page-content .order-card,.page-content .request-card,.page-content .admin-shortcuts button,.side-link,.driver-main-action,.driver-icon-btn{transition:none!important}
+}
