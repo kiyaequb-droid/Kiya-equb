@@ -828,6 +828,65 @@ function PaymentReview({orders,notes,setNotes,onOpen,onReview,busy,onBack}:any){
 function AgentManagement({agents,email,setEmail,phone,setPhone,onAdd,onToggle,busy}:any){return <><div className="section-row"><div><h2>Delivery agents</h2><p>Add existing YOYA accounts as agents and control their access.</p></div></div><form className="panel-card add-agent-form" onSubmit={onAdd}><div><span className="eyebrow-small">ADD AN AGENT</span><h3>Register an existing account</h3><p>The person must create a YOYA login first. Then add their registered email here.</p></div><label>Agent email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="agent@example.com"/></label><label>Phone number<input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+251..."/></label><button className="btn-primary" disabled={busy==='agent'}><UserPlus size={15}/> Add agent</button></form><div className="agent-list">{agents.length?agents.map((a:Agent)=><div className="agent-row" key={a.user_id}><span className="agent-avatar"><Bike/></span><span className="agent-details"><b>{a.display_name||'YOYA agent'}</b><small>{a.phone||'No phone added'} · {shortId(a.user_id)}</small></span><Status value={a.active?'delivered':'cancelled'}/><button className="btn-outline btn-small" disabled={busy==='agent-'+a.user_id} onClick={()=>onToggle(a)}>{a.active?'Deactivate':'Activate'}</button></div>):<EmptyState icon={Users} title="No agents registered" text="Add an existing account to enable assignments."/>}</div></>}
 function LiveTracking({orders,agents,locations}:any){return <><div className="section-row"><div><h2>Live field monitoring</h2><p>Current GPS updates from agents and customers who have enabled sharing.</p></div><span className="count-pill">{orders.length} active jobs</span></div>{orders.length?<div className="tracking-grid">{orders.map((o:Order)=>{const loc=locations[o.id]||{};const agent=agents.find((a:Agent)=>a.user_id===o.assigned_agent_id);return <article className="tracking-card" key={o.id}><div className="tracking-head"><span className="agent-avatar"><Bike/></span><span><b>{agent?.display_name||'Assigned agent'}</b><small>Order #{shortId(o.id)}</small></span><Status value={o.status}/></div><div className="tracking-coords"><div><small>AGENT GPS</small><b>{loc.agent?pointText(loc.agent.lat,loc.agent.lng):'Waiting for GPS update'}</b>{loc.agent&&<a href={mapUrl(loc.agent.lat,loc.agent.lng)} target="_blank" rel="noreferrer">Locate agent <ExternalLink size={11}/></a>}</div><div><small>CUSTOMER LIVE GPS</small><b>{loc.customer?.sharing?pointText(loc.customer.lat,loc.customer.lng):'Not sharing live location'}</b>{loc.customer?.sharing&&<a href={mapUrl(loc.customer.lat,loc.customer.lng)} target="_blank" rel="noreferrer">Locate customer <ExternalLink size={11}/></a>}</div></div><iframe className="live-map-frame" title={`Live map for delivery ${shortId(o.id)}`} loading="lazy" src={`https://maps.google.com/maps?q=${loc.agent?.lat??o.pickup_lat},${loc.agent?.lng??o.pickup_lng}&z=15&output=embed`}/><a className="btn-outline btn-wide" href={directionsUrl(o)} target="_blank" rel="noreferrer"><Route size={15}/> Open planned route in Maps</a><p className="tracking-footnote">Last agent update: {loc.agent?formatDate(loc.agent.updated_at):'Not received yet'}</p></article>})}</div>:<EmptyState icon={Navigation} title="No active deliveries" text="Agent locations will appear here after paid orders are assigned and agents start their jobs."/>}</>}
 function SettingsPanel({settings,setSettings,onSave,busy}:any){const change=(key:string,value:any)=>setSettings((v:any)=>({...v,[key]:value}));return <section className="panel-card settings-panel"><div className="panel-heading"><div><span className="eyebrow-small">CHECKOUT CONFIGURATION</span><h2>Pricing & payment account</h2><p>Customers see these details after the route quote is calculated.</p></div><span className="panel-icon"><Settings/></span></div><form onSubmit={onSave}><div className="form-grid"><label>Base delivery fee (ETB)<input type="number" min="0" step="0.01" value={settings.base_fee_etb??''} onChange={e=>change('base_fee_etb',e.target.value===''?null:Number(e.target.value))} required/></label><label>Price per kilometre (ETB)<input type="number" min="0" step="0.01" value={settings.rate_per_km_etb??''} onChange={e=>change('rate_per_km_etb',e.target.value===''?null:Number(e.target.value))} required/></label><label>Bank name<input value={settings.bank_name||''} onChange={e=>change('bank_name',e.target.value)} required placeholder="Bank of..."/></label><label>Account holder name<input value={settings.account_name||''} onChange={e=>change('account_name',e.target.value)} required/></label><label className="full-field">Account number<input value={settings.account_number||''} onChange={e=>change('account_number',e.target.value)} required/></label></div><div className="notice-line"><AlertTriangle size={15}/> Save verified bank details here before asking customers to transfer money. Customers cannot submit payment receipts until a valid account number is saved.</div><button className="btn-primary" disabled={busy==='settings'}><Check size={15}/> Save checkout settings</button></form></section>}
+function LiveDriverMap({agent,pickup,destination,headingToPickup,recenter}:{agent:any,pickup:any,destination:any,headingToPickup:boolean,recenter:number}){
+  const host=useRef<HTMLDivElement|null>(null)
+  const mapRef=useRef<any>(null)
+  const agentMarker=useRef<any>(null)
+  const pickupMarker=useRef<any>(null)
+  const destinationMarker=useRef<any>(null)
+  const routeLine=useRef<any>(null)
+  const [mapError,setMapError]=useState('')
+  const target=headingToPickup?pickup:destination
+  const valid=(p:any)=>!!p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)
+  useEffect(()=>{
+    let cancelled=false
+    const loadCss=(href:string)=>{if(document.querySelector('link[data-yoya-leaflet="'+href+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.dataset.yoyaLeaflet=href;document.head.appendChild(l)}
+    const loadScript=(src:string)=>new Promise<void>((resolve,reject)=>{const old=document.querySelector('script[data-yoya-leaflet="'+src+'"]') as HTMLScriptElement|null;if(old){if((window as any).L)resolve();else old.addEventListener('load',()=>resolve(),{once:true});return}const el=document.createElement('script');el.src=src;el.async=true;el.dataset.yoyaLeaflet=src;el.onload=()=>resolve();el.onerror=()=>reject(new Error('Map library failed to load'));document.head.appendChild(el)})
+    const boot=async()=>{
+      try{
+        loadCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css')
+        await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+        await loadScript('https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js')
+        if(cancelled||!host.current)return
+        const L=(window as any).L
+        const map=L.map(host.current,{zoomControl:false,rotate:true,bearing:0,touchRotate:true}).setView(valid(agent)?[agent.lat,agent.lng]:valid(target)?[target.lat,target.lng]:[5.636375,38.238515625],16)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map)
+        L.control.zoom({position:'bottomright'}).addTo(map)
+        mapRef.current=map
+        setMapError('')
+      }catch(e){if(!cancelled)setMapError('Map could not load. Check your internet connection and reload this page.')}
+    }
+    void boot()
+    return()=>{cancelled=true;if(mapRef.current){mapRef.current.remove();mapRef.current=null}}
+  },[])
+  useEffect(()=>{
+    const map=mapRef.current
+    const L=(window as any).L
+    if(!map||!L)return
+    const pin=(color:string,letter:string)=>L.divIcon({className:'yoya-map-pin-wrap',html:'<div style="width:30px;height:38px;position:relative"><div style="position:absolute;left:3px;top:1px;width:24px;height:24px;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:'+color+';box-shadow:0 2px 8px #0005"></div><b style="position:absolute;left:9px;top:4px;color:white;font:700 12px Arial">'+letter+'</b></div>',iconSize:[30,38],iconAnchor:[15,36]})
+    const agentIcon=L.divIcon({className:'yoya-agent-marker',html:'<div style="width:36px;height:36px;border:3px solid white;border-radius:50%;background:#1769e0;box-shadow:0 2px 12px #0007;display:grid;place-items:center;color:white;font-size:20px">▲</div>',iconSize:[36,36],iconAnchor:[18,18]})
+    if(valid(pickup)){if(pickupMarker.current)pickupMarker.current.setLatLng([pickup.lat,pickup.lng]);else pickupMarker.current=L.marker([pickup.lat,pickup.lng],{icon:pin('#d97706','P')}).addTo(map).bindPopup('Pickup point')}else if(pickupMarker.current){map.removeLayer(pickupMarker.current);pickupMarker.current=null}
+    if(valid(destination)){if(destinationMarker.current)destinationMarker.current.setLatLng([destination.lat,destination.lng]);else destinationMarker.current=L.marker([destination.lat,destination.lng],{icon:pin('#16a34a','D')}).addTo(map).bindPopup('Customer destination')}else if(destinationMarker.current){map.removeLayer(destinationMarker.current);destinationMarker.current=null}
+    if(valid(agent)){if(agentMarker.current)agentMarker.current.setLatLng([agent.lat,agent.lng]);else agentMarker.current=L.marker([agent.lat,agent.lng],{icon:agentIcon,zIndexOffset:1000}).addTo(map).bindPopup('Your live location')}
+    if(valid(agent)&&valid(target)){
+      const key=agent.lat.toFixed(4)+','+agent.lng.toFixed(4)+'>'+target.lat+','+target.lng
+      if((routeLine.current as any)?.__key!==key){
+        const line=routeLine.current
+        fetch('https://router.project-osrm.org/route/v1/driving/'+agent.lng+','+agent.lat+';'+target.lng+','+target.lat+'?overview=full&geometries=geojson').then(r=>r.json()).then(data=>{
+          if(!mapRef.current||!data.routes?.[0])return
+          const coords=data.routes[0].geometry.coordinates.map((p:number[])=>[p[1],p[0]])
+          if(line)mapRef.current.removeLayer(line)
+          const next=L.polyline(coords,{color:'#1769e0',weight:6,opacity:.9}).addTo(mapRef.current)
+          ;(next as any).__key=key;routeLine.current=next
+        }).catch(()=>{})
+      }
+    }else if(routeLine.current){map.removeLayer(routeLine.current);routeLine.current=null}
+    if(valid(agent))map.panTo([agent.lat,agent.lng],{animate:true,duration:.5})
+  },[agent?.lat,agent?.lng,pickup?.lat,pickup?.lng,destination?.lat,destination?.lng,headingToPickup])
+  useEffect(()=>{const map=mapRef.current;if(!map)return;const onOrientation=(event:any)=>{const raw=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:Number.isFinite(event.alpha)?360-event.alpha:null;if(raw!=null&&typeof map.setBearing==='function')map.setBearing(-raw)};window.addEventListener('deviceorientationabsolute',onOrientation as EventListener);window.addEventListener('deviceorientation',onOrientation as EventListener);return()=>{window.removeEventListener('deviceorientationabsolute',onOrientation as EventListener);window.removeEventListener('deviceorientation',onOrientation as EventListener)}},[])
+  useEffect(()=>{const map=mapRef.current;if(!map)return;const point=valid(agent)?[agent.lat,agent.lng]:valid(target)?[target.lat,target.lng]:null;if(point)map.setView(point,17,{animate:true})},[recenter])
+  return <div className="driver-live-map-inner"><div ref={host} className="driver-leaflet-host"/>{mapError&&<div className="driver-map-load-error">{mapError}</div>}<div className="driver-map-legend"><span><i className="pickup"/> Pickup</span><span><i className="destination"/> Destination</span><span><i className="agent"/> You</span></div></div>
+}
 function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut}:any){
   const [expanded,setExpanded]=useState(false)
   const [dark,setDark]=useState(false)
@@ -837,15 +896,14 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
   const order=active.find((o:Order)=>o.id===selected)||active[0]
   useEffect(()=>{if(order&&!active.some((o:Order)=>o.id===selected))setSelected(order.id)},[order?.id,selected])
   const agent=order?locations?.[order.id]?.agent:null
-  const destination=order?{lat:Number(order.destination_lat),lng:Number(order.destination_lng)}:null
-  const pickup=order?{lat:Number(order.pickup_lat),lng:Number(order.pickup_lng)}:null
+  const destination=order&&order.destination_lat!=null&&order.destination_lng!=null?{lat:Number(order.destination_lat),lng:Number(order.destination_lng)}:null
+  const pickup=order&&order.pickup_lat!=null&&order.pickup_lng!=null?{lat:Number(order.pickup_lat),lng:Number(order.pickup_lng)}:null
   const hasDestination=!!destination&&Number.isFinite(destination.lat)&&Number.isFinite(destination.lng)
   const hasPickup=!!pickup&&Number.isFinite(pickup.lat)&&Number.isFinite(pickup.lng)
   const hasAgent=!!agent&&Number.isFinite(agent.lat)&&Number.isFinite(agent.lng)
   const headingToPickup=!!order&&['assigned','agent_en_route_pickup'].includes(order.status)
   const routeTarget=headingToPickup?pickup:destination
   const hasRouteTarget=headingToPickup?hasPickup:hasDestination
-  const routeUrl=hasAgent&&hasRouteTarget?'https://maps.google.com/maps?saddr='+agent.lat+','+agent.lng+'&daddr='+routeTarget!.lat+','+routeTarget!.lng+'&output=embed':hasRouteTarget?'https://maps.google.com/maps?q='+routeTarget!.lat+','+routeTarget!.lng+'&z=16&output=embed':null
   const accuracy=Number(agent?.accuracy_m||0)
   const stale=agent?.updated_at?Date.now()-new Date(agent.updated_at).getTime()>45000:false
   const weak=hasAgent&&(accuracy>100||stale)
@@ -853,24 +911,6 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
   const eta=order?Math.max(1,Math.round((Number(order.route_duration_s||0)/60)*(distanceLeft!=null&&Number(order.route_distance_m)>0?Math.min(1,distanceLeft/Number(order.route_distance_m)):1))):null
   const next=order?.status==='assigned'?'agent_en_route_pickup':order?.status==='agent_en_route_pickup'?'picked_up':order?.status==='picked_up'?'in_transit':order?.status==='in_transit'?'delivered':null
   const nextLabel=order?.status==='assigned'?'Start pickup':order?.status==='agent_en_route_pickup'?'Picked up':order?.status==='picked_up'?'Start delivery':order?.status==='in_transit'?'Delivered':'Job complete'
-  const zoom=15
-  const center=hasAgent?agent:hasDestination?destination:null
-  const world=center?mercatorWorld(center.lat,center.lng,zoom):null
-  const tiles=useMemo(()=>{
-    if(!world)return []
-    const cx=Math.floor(world.x/256),cy=Math.floor(world.y/256)
-    const out:any[]=[]
-    for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++){
-      const wrapped=((x%(2**zoom))+(2**zoom))%(2**zoom)
-      if(y<0||y>=2**zoom)continue
-      out.push({x:wrapped,y,dx:x*256-world.x,dy:y*256-world.y,key:wrapped+'-'+y})
-    }
-    return out
-  },[world?.x,world?.y])
-  const pinOffset=world&&hasDestination?mercatorWorld(destination.lat,destination.lng,zoom):null
-  const dx=pinOffset&&world?pinOffset.x-world.x:0
-  const dy=pinOffset&&world?pinOffset.y-world.y:0
-  const heading=Number.isFinite(Number(agent?.heading))?Number(agent?.heading):0
   const callNumber=order?.recipient_phone
   const action=()=>{if(order&&next)onStatus(order,next)}
   return <main className={dark?'yoya-driver-screen is-dark':'yoya-driver-screen'}>
@@ -880,20 +920,21 @@ function AgentDriverScreen({orders,locations,onStatus,busy,profileName,onSignOut
     </header>
     <section className="driver-map-stage" aria-label="Live delivery map">
       <div className="driver-map-canvas driver-live-map">
-        {routeUrl?<iframe key={order?.id+'-'+order?.status+'-'+(hasAgent?agent.lat.toFixed(5)+','+agent.lng.toFixed(5):'no-gps')} title="Live delivery road route" loading="eager" allowFullScreen src={routeUrl}/>:<div className="driver-map-empty"><MapPin size={32}/><b>{!order?'Waiting for a delivery':headingToPickup?'Pickup pin unavailable':'Customer destination pin unavailable'}</b><span>{!order?'Your next assigned job will appear here.':'YOYA needs a valid map pin before it can draw the route.'}</span></div>}
+        {order?<LiveDriverMap agent={agent} pickup={hasPickup?pickup:null} destination={hasDestination?destination:null} headingToPickup={headingToPickup} recenter={recenter}/>:<div className="driver-map-empty"><MapPin size={32}/><b>Waiting for a delivery</b><span>Your next assigned job will appear here.</span></div>}
         <div className="driver-map-route-label"><span className="driver-map-caption"><span/> {headingToPickup?'ROUTE TO PICKUP':'ROUTE TO CUSTOMER'}</span>{hasAgent&&<small>Live GPS · {agent.lat.toFixed(5)}, {agent.lng.toFixed(5)}</small>}</div>
       </div>
       <div className="driver-map-tools"><span className="driver-map-caption"><span/> LIVE MAP</span><button className="driver-recenter" onClick={()=>setRecenter(v=>v+1)}><Navigation size={15}/> Re-center</button></div>
-      <div className="driver-map-attribution">© OpenStreetMap contributors</div>
+      <div className="driver-map-attribution">© OpenStreetMap contributors · Compass rotation when supported</div>
       {(!hasAgent||weak)&&<div className={weak?'driver-gps-alert is-weak':'driver-gps-alert'}><span className="driver-gps-symbol">⌖</span><span><b>{!hasAgent?'GPS signal unavailable':stale?'GPS signal is delayed':'GPS signal is weak'}</b><small>{!hasAgent?'Turn on location and allow YOYA to access your position.':stale?'Waiting for a fresh location update. Keep this screen open.':'Accuracy ±'+Math.round(accuracy)+' m. Move to an open area for a stronger signal.'}</small></span></div>}
+      {headingToPickup&&!hasPickup&&<div className="driver-gps-alert is-weak"><span className="driver-gps-symbol">!</span><span><b>Pickup pin missing</b><small>Operations must add the exact pickup GPS before a pickup route can be shown.</small></span></div>}
     </section>
     <section className={expanded?'driver-sheet is-expanded':'driver-sheet'}>
       <button className="driver-sheet-handle" onClick={()=>setExpanded(v=>!v)} aria-label={expanded?'Collapse job details':'Expand job details'}><span/></button>
       {order?<>
         <div className="driver-job-heading"><div><span className="driver-eyebrow">{order.status==='in_transit'?'DELIVER TO CUSTOMER':order.status==='picked_up'?'PACKAGE COLLECTED':'ACTIVE DELIVERY'}</span><h1>{order.recipient_name||'Customer'}</h1><p>{order.item_description}</p></div><span className="driver-job-id">#{String(order.id).slice(0,8).toUpperCase()}</span></div>
-        <div className="driver-trip-stats"><div><strong>{distanceLeft==null?'—':distanceLeft>=1000?(distanceLeft/1000).toFixed(1)+' km':Math.round(distanceLeft)+' m'}</strong><small>Distance remaining*</small></div><div><strong>{eta==null?'—':eta+' min'}</strong><small>Estimated time</small></div><div><strong>{order.status==='in_transit'?'En route':order.status==='delivered'?'Done':'Active'}</strong><small>Job status</small></div></div>
+        <div className="driver-trip-stats"><div><strong>{distanceLeft==null?'—':distanceLeft>=1000?(distanceLeft/1000).toFixed(1)+' km':Math.round(distanceLeft)+' m'}</strong><small>Distance remaining*</small></div><div><strong>{eta==null?'—':eta+' min'}</strong><small>Estimated time</small></div><div><strong>{order.status==='in_transit'?'En route':'Active'}</strong><small>Job status</small></div></div>
         <div className="driver-address-row"><span className="driver-address-icon"><MapPin size={18}/></span><span><small>SHARED CUSTOMER GPS PIN</small><b>{hasDestination?destination.lat.toFixed(5)+', '+destination.lng.toFixed(5):'Customer pin unavailable'}</b><em>{order.recipient_note||'Use the shared pin and call the customer if you need help finding the exact meeting point.'}</em></span></div>
-        {expanded&&<div className="driver-expanded-details"><div><small>ITEM</small><b>{order.item_description}</b></div><div><small>RECIPIENT PHONE</small><b>{callNumber||'Not provided'}</b></div><div><small>PICKUP POINT</small><b>{Number.isFinite(Number(order.pickup_lat))?Number(order.pickup_lat).toFixed(5)+', '+Number(order.pickup_lng).toFixed(5):'Not provided'}</b></div>{order.pickup_note&&<p>{order.pickup_note}</p>}<small>*Remaining distance is a straight-line GPS estimate, not a road-route recalculation.</small></div>}
+        {expanded&&<div className="driver-expanded-details"><div><small>ITEM</small><b>{order.item_description}</b></div><div><small>RECIPIENT PHONE</small><b>{callNumber||'Not provided'}</b></div><div><small>PICKUP POINT</small><b>{hasPickup?pickup.lat.toFixed(5)+', '+pickup.lng.toFixed(5):'Not provided'}</b></div>{order.pickup_note&&<p>{order.pickup_note}</p>}<small>*Remaining distance is a straight-line GPS estimate, not a road-route recalculation.</small></div>}
         <div className="driver-action-row">{callNumber?<button type="button" className="driver-call-btn" onClick={async()=>{try{await navigator.clipboard.writeText(String(callNumber))}catch{}window.location.href='tel:'+String(callNumber).replace(/[^+0-9]/g,'')}}><Phone size={19}/> Copy number & call</button>:<button className="driver-call-btn is-disabled" disabled><Phone size={19}/> No phone number</button>}<button className="driver-main-action" disabled={!next||busy==='status-'+order.id} onClick={action}>{busy==='status-'+order.id?'Updating…':next==='delivered'?'Mark delivered':nextLabel}<ArrowRight size={19}/></button></div>
       </>:<div className="driver-no-job"><span><Bike size={28}/></span><h2>No assigned deliveries</h2><p>Your next job will appear here when YOYA operations assigns it to your account.</p><button onClick={onSignOut}>Sign out</button></div>}
     </section>
