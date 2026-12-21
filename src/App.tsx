@@ -836,6 +836,7 @@ function LiveDriverMap({agent,pickup,destination,headingToPickup,recenter}:{agen
   const destinationMarker=useRef<any>(null)
   const routeLine=useRef<any>(null)
   const [mapError,setMapError]=useState('')
+  const [mapReady,setMapReady]=useState(false)
   const target=headingToPickup?pickup:destination
   const valid=(p:any)=>!!p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)
   useEffect(()=>{
@@ -853,6 +854,7 @@ function LiveDriverMap({agent,pickup,destination,headingToPickup,recenter}:{agen
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map)
         L.control.zoom({position:'bottomright'}).addTo(map)
         mapRef.current=map
+        setMapReady(true)
         setMapError('')
       }catch(e){if(!cancelled)setMapError('Map could not load. Check your internet connection and reload this page.')}
     }
@@ -883,7 +885,7 @@ function LiveDriverMap({agent,pickup,destination,headingToPickup,recenter}:{agen
     }else if(routeLine.current){map.removeLayer(routeLine.current);routeLine.current=null}
     if(valid(agent))map.panTo([agent.lat,agent.lng],{animate:true,duration:.5})
   },[agent?.lat,agent?.lng,pickup?.lat,pickup?.lng,destination?.lat,destination?.lng,headingToPickup])
-  useEffect(()=>{const map=mapRef.current;if(!map)return;const onOrientation=(event:any)=>{const raw=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:Number.isFinite(event.alpha)?360-event.alpha:null;if(raw!=null&&typeof map.setBearing==='function')map.setBearing(-raw)};window.addEventListener('deviceorientationabsolute',onOrientation as EventListener);window.addEventListener('deviceorientation',onOrientation as EventListener);return()=>{window.removeEventListener('deviceorientationabsolute',onOrientation as EventListener);window.removeEventListener('deviceorientation',onOrientation as EventListener)}},[])
+  useEffect(()=>{const map=mapRef.current;if(!map)return;const onOrientation=(event:any)=>{const raw=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:Number.isFinite(event.alpha)?360-event.alpha:null;if(raw!=null&&typeof map.setBearing==='function')map.setBearing(-raw)};window.addEventListener('deviceorientationabsolute',onOrientation as EventListener);window.addEventListener('deviceorientation',onOrientation as EventListener);return()=>{window.removeEventListener('deviceorientationabsolute',onOrientation as EventListener);window.removeEventListener('deviceorientation',onOrientation as EventListener)}},[mapReady])
   useEffect(()=>{const map=mapRef.current;if(!map)return;const point=valid(agent)?[agent.lat,agent.lng]:valid(target)?[target.lat,target.lng]:null;if(point)map.setView(point,17,{animate:true})},[recenter])
   return <div className="driver-live-map-inner"><div ref={host} className="driver-leaflet-host"/>{mapError&&<div className="driver-map-load-error">{mapError}</div>}<div className="driver-map-legend"><span><i className="pickup"/> Pickup</span><span><i className="destination"/> Destination</span><span><i className="agent"/> You</span></div></div>
 }
