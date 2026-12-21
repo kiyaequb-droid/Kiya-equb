@@ -905,3 +905,12 @@
 .receipt-preview-footer .btn-outline{display:inline-flex;align-items:center;gap:7px;border-color:rgba(255,255,255,.2);color:#e5edf2}
 .receipt-preview-footer .btn-primary{display:inline-flex;align-items:center;gap:7px;min-height:40px;background:linear-gradient(115deg,#d5a83e,#f0d17e);color:#1b2530;box-shadow:0 7px 17px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5)}
 @media(max-width:680px){.payment-review-heading{align-items:flex-start;flex-direction:column}.payment-review-heading-actions{width:100%;justify-content:space-between}.payment-back-button{font-size:12px}.receipt-preview-modal{height:94dvh;border-radius:16px}.receipt-preview-header{padding:13px}.receipt-preview-footer{align-items:stretch;flex-direction:column;padding:12px}.receipt-preview-footer>div{display:grid;grid-template-columns:1fr 1fr}.receipt-preview-footer>div>*{justify-content:center;padding:9px 7px;font-size:11px}.receipt-preview-stage iframe{min-height:300px}}
+
+.chat-quote-card{display:grid;gap:11px;min-width:min(100%,300px);padding:16px;border:1px solid #e4e9d8;border-radius:14px;background:linear-gradient(145deg,#fbfdf8,#f2f7ed)}
+.chat-quote-card h3{margin:0;color:#263b2d;font-size:17px}
+.chat-quote-card .eyebrow-small{color:#6b805f;font-size:10px;font-weight:800;letter-spacing:.12em}
+.chat-quote-card .quote-total{display:grid;gap:4px;padding:12px;border-radius:10px;background:#fff;border:1px solid #e3eadc}
+.chat-quote-card .quote-total small{color:#73816d;font-size:11px}
+.chat-quote-card .quote-total strong{color:#263b2d;font-size:24px}
+.chat-quote-card>p{margin:0;color:#63715f;font-size:12px;line-height:1.55}
+.chat-quote-card .btn-primary{width:100%;justify-content:center}
