@@ -427,7 +427,7 @@ function App() {
     if (!session?.user.id) return false
     const existingPath = balance ? order.balance_payment_receipt_path : order.payment_receipt_path
     const alreadySubmitted = balance ? order.balance_payment_status === 'submitted' : order.payment_status === 'submitted'
-    let path = alreadySubmitted ? existingPath : null
+    let path = file ? null : (alreadySubmitted ? existingPath : null)
     setBusy('receipt-' + order.id)
     try {
       // Reuse a saved receipt if its payment RPC succeeded but the chat insert failed.
