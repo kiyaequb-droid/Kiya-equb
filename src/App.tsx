@@ -421,25 +421,32 @@ function App() {
     finally{setBusy('')}
   }
   async function uploadReceipt(order: Order, file?: File, balance = false): Promise<boolean> {
-    if (!file || !session?.user.id) return false
-    if (!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)) { notify('Choose a JPG, PNG, WebP or PDF receipt.'); return false }
-    if (file.size > 5 * 1024 * 1024) { notify('Receipt must be 5 MB or smaller.'); return false }
+    if (!session?.user.id) return false
+    const existingPath = balance ? order.balance_payment_receipt_path : order.payment_receipt_path
+    const alreadySubmitted = balance ? order.balance_payment_status === 'submitted' : order.payment_status === 'submitted'
+    let path = alreadySubmitted ? existingPath : null
     setBusy('receipt-' + order.id)
     try {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-      const path = `${order.id}/${Date.now()}-${safeName}`
-      const { error: uploadError } = await supabase.storage.from('yoya-payment-receipts').upload(path, file, { contentType: file.type, upsert: false })
-      if (uploadError) throw new Error('Storage upload: ' + uploadError.message)
-      const { error: rpcError } = await supabase.rpc(balance ? 'customer_submit_balance_payment' : 'customer_submit_payment', { p_order_id: order.id, p_receipt_path: path })
-      if (rpcError) throw new Error('Payment submission: ' + rpcError.message)
+      // Reuse a saved receipt if its payment RPC succeeded but the chat insert failed.
+      if (!path) {
+        if (!file) throw new Error('Choose your bank receipt first.')
+        if (!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)) throw new Error('Choose a JPG, PNG, WebP or PDF receipt.')
+        if (file.size > 5 * 1024 * 1024) throw new Error('Receipt must be 5 MB or smaller.')
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+        path = `${order.id}/${Date.now()}-${safeName}`
+        const { error: uploadError } = await supabase.storage.from('yoya-payment-receipts').upload(path, file, { contentType: file.type, upsert: false })
+        if (uploadError) throw new Error('Storage upload: ' + uploadError.message)
+        const { error: rpcError } = await supabase.rpc(balance ? 'customer_submit_balance_payment' : 'customer_submit_payment', { p_order_id: order.id, p_receipt_path: path })
+        if (rpcError) throw new Error('Payment submission: ' + rpcError.message)
+      }
       const { error: chatError } = await supabase.from('yoya_chat_messages').insert({
-        customer_id: session.user.id, sender_id: session.user.id, sender_role: 'customer',
+        customer_id: order.customer_id, sender_id: session.user.id, sender_role: 'customer',
         message_type: 'payment_receipt', body: path
       })
-      if (chatError) throw new Error('Payment was submitted, but sharing the receipt in Chat failed: ' + chatError.message)
+      if (chatError) throw new Error('Receipt saved, but chat sharing failed: ' + chatError.message)
       await refresh('customer', session.user.id)
       setPage('chat')
-      notify(balance ? 'Receipt submitted and shared with YOYA Support. They will verify it.' : 'Receipt submitted and shared with YOYA Support. They will verify it.')
+      notify('Receipt shared with YOYA Support. They will verify the payment.')
       return true
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Unknown upload error.'
@@ -775,9 +782,11 @@ function PaymentCheckout({order:o,settings,onUpload,busy,mode='deposit'}:any){
   const delivery=Math.max(0,Number(o.total_price_etb||0)-upfront)
   const isBalance=mode==='balance'
   const hasProduct=Number(o.product_price_etb||0)>0
+  const existingReceiptPath=isBalance?o.balance_payment_receipt_path:o.payment_receipt_path
+  const receiptAlreadySubmitted=(isBalance?o.balance_payment_status:o.payment_status)==='submitted'&&!!existingReceiptPath
   const paymentUnavailable=!settings?.bank_name?.trim()||!settings?.account_name?.trim()||!settings?.account_number||!/^[0-9]{6,}$/.test(String(settings.account_number).replace(/\s/g,''))||/demo|test/i.test([settings?.bank_name,settings?.account_name].join(' '))||/^0+$/.test(String(settings?.account_number||''))
   const copy=async(label:string,value:string)=>{try{await navigator.clipboard.writeText(value);setCopied(label);window.setTimeout(()=>setCopied(''),1800)}catch{setCopied('Copy unavailable')}}
-  const submitReceipt=async()=>{if(!file||paymentUnavailable||busy==='receipt-'+o.id)return;setUploadMessage('Uploading receipt…');const ok=await onUpload(o,file,isBalance);if(!ok)setUploadMessage('Upload did not complete. Check the error message and try again.')}
+  const submitReceipt=async()=>{if((!file&&!receiptAlreadySubmitted)||paymentUnavailable||busy==='receipt-'+o.id)return;setUploadMessage(receiptAlreadySubmitted?'Sharing saved receipt with YOYA Support…':'Uploading receipt…');const ok=await onUpload(o,file||undefined,isBalance);if(!ok)setUploadMessage('Could not finish. Check the error notification and try again.')}
   return <section className="payment-checkout">
     <div className="payment-checkout-top"><span className="payment-chip">YOYA SECURE CHECKOUT</span><span className="payment-card-mark">YOYA</span><h3>{isBalance?'Pay the remaining product balance':'Complete your first payment'}</h3><p>{isBalance?'Your item has been marked delivered. Pay the remaining 50% product balance to complete the purchase.':'Pay the 50% product deposit and the delivery fee now. Pay the remaining product balance after you receive your item.'}</p></div>
     <div className="payment-breakdown">{isBalance?<><div><span>Full product price</span><b>{money(o.product_price_etb)}</b></div><div><span>First 50% deposit · already paid</span><b>{money(upfront)}</b></div><div className="payment-pay-now"><span>FINAL PRODUCT BALANCE · PAY NOW</span><strong>{money(o.product_balance_due_etb)}</strong></div></>:hasProduct?<><div><span>Full product price</span><b>{money(o.product_price_etb)}</b></div><div><span>Product deposit · 50%</span><b>{money(upfront)}</b></div><div><span>Road delivery fee</span><b>{money(delivery)}</b></div><div className="payment-pay-now"><span>PAY NOW</span><strong>{money(o.total_price_etb)}</strong></div><div className="payment-balance"><span>Remaining 50% · after delivery</span><b>{money(o.product_balance_due_etb)}</b></div></>:<><div><span>Road delivery fee</span><b>{money(o.total_price_etb)}</b></div><div className="payment-pay-now"><span>PAY NOW</span><strong>{money(o.total_price_etb)}</strong></div></>}</div>
@@ -790,8 +799,8 @@ function PaymentCheckout({order:o,settings,onUpload,busy,mode='deposit'}:any){
     </div>
     <div className="payment-upload-area">
       <label className="payment-file-label" htmlFor={'payment-receipt-'+o.id}><Upload size={17}/><span>{file?file.name:'Choose receipt image or PDF'}</span><input id={'payment-receipt-'+o.id} className="payment-file-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>{const selected=e.target.files?.[0]||null;setFile(selected);setUploadMessage('');if(selected&&selected.size>5*1024*1024){setFile(null);setUploadMessage('File is larger than 5 MB. Choose a smaller receipt.')}}}/></label>
-      {file&&<small className="payment-selected-file">{(file.size/1024/1024).toFixed(2)} MB · Ready to upload</small>}
-      <button type="button" className="btn-primary payment-submit" disabled={!file||paymentUnavailable||busy==='receipt-'+o.id} onClick={submitReceipt}>{busy==='receipt-'+o.id?'Uploading receipt…':"I've Paid"} <ArrowRight size={16}/></button>
+      {file&&<small className="payment-selected-file">{(file.size/1024/1024).toFixed(2)} MB · Ready to upload</small>}{receiptAlreadySubmitted&&!file&&<small className="payment-selected-file">Receipt already submitted · Ready to share with YOYA Support</small>}
+      <button type="button" className="btn-primary payment-submit" disabled={(!file&&!receiptAlreadySubmitted)||paymentUnavailable||busy==='receipt-'+o.id} onClick={submitReceipt}>{busy==='receipt-'+o.id?(receiptAlreadySubmitted?'Sharing receipt…':'Uploading receipt…'):receiptAlreadySubmitted?'Share receipt in Chat':"I've Paid"} <ArrowRight size={16}/></button>
       {uploadMessage&&<small className="payment-upload-status" role="status">{uploadMessage}</small>}
       <small>Choose your bank receipt, then tap “I've Paid”. YOYA Support will verify the receipt.</small>
       {o.status==='payment_rejected'&&<p className="inline-error">Previous payment was rejected. Please check the admin note and upload a corrected receipt.</p>}
