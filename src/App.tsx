@@ -462,7 +462,7 @@ function App() {
     try {
       const { data, error: e } = await supabase.storage.from('yoya-payment-receipts').createSignedUrl(receiptPath, 300)
       if (e) throw e
-      setReceiptPreview({ url: data.signedUrl, title: (balance ? 'Remaining balance' : 'Initial payment') + ' receipt · #' + shortId(order.id), isPdf: /\\.pdf(?:$|\\?)/i.test(receiptPath) })
+      setReceiptPreview({ url: data.signedUrl, title: (balance ? 'Remaining balance' : 'Initial payment') + ' receipt · #' + shortId(order.id), isPdf: receiptPath.toLowerCase().split('?')[0].endsWith('.pdf') })
     } catch (e) { notify(e instanceof Error ? e.message : 'Could not open receipt.') }
     finally { setBusy('') }
   }
