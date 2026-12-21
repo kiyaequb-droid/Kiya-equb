@@ -878,3 +878,30 @@
 .payment-selected-file{color:#b7d9c3!important}
 .payment-upload-status{padding:8px 10px;border:1px solid rgba(240,209,126,.28);border-radius:9px;background:rgba(240,209,126,.08);color:#f3d994!important}
 .payment-submit:disabled{opacity:.42;cursor:not-allowed}
+
+
+/* Premium finance workspace: secure, in-app receipt inspection */
+.payment-review-heading{align-items:center;gap:18px}
+.payment-review-heading-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.payment-back-button{min-height:40px;display:inline-flex;align-items:center;gap:8px;border-color:rgba(190,151,66,.45);background:linear-gradient(145deg,#fff,#f5f1e7);box-shadow:0 5px 14px rgba(22,30,42,.08),inset 0 1px 0 #fff;color:#273342;font-weight:750}
+.payment-back-button:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(22,30,42,.13)}
+.receipt-preview-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:clamp(10px,3vw,34px);background:radial-gradient(ellipse at 50% 5%,rgba(198,157,67,.17),transparent 40%),rgba(5,10,17,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);perspective:1400px}
+.receipt-preview-modal{width:min(1120px,100%);height:min(92dvh,900px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border:1px solid rgba(231,194,111,.34);border-radius:22px;background:linear-gradient(145deg,#182532,#0d1721 62%,#101c27);color:#f6f8fa;box-shadow:0 38px 100px rgba(0,0,0,.55),0 10px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.13);transform:rotateX(1.2deg);animation:receiptModalIn .24s ease-out}
+@keyframes receiptModalIn{from{opacity:0;transform:translateY(12px) rotateX(3deg) scale(.985)}to{opacity:1;transform:translateY(0) rotateX(1.2deg) scale(1)}}
+.receipt-preview-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 21px;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(110deg,rgba(255,255,255,.075),rgba(255,255,255,.015))}
+.receipt-preview-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.receipt-preview-brand>span{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(226,187,94,.45);border-radius:13px;background:linear-gradient(145deg,#e4c16e,#9e762d);color:#17212b;box-shadow:0 7px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.receipt-preview-brand small{color:#d9bd7d;font-size:9px;font-weight:850;letter-spacing:1.3px}
+.receipt-preview-brand h2{margin:3px 0 0;color:#fff;font-size:16px;overflow-wrap:anywhere}
+.receipt-preview-close{width:39px;height:39px;flex:0 0 auto;display:grid;place-items:center;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.18)}
+.receipt-preview-close:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+.receipt-preview-stage{min-height:0;display:grid;place-items:center;overflow:auto;padding:clamp(10px,2vw,22px);background:radial-gradient(ellipse at 50% 0%,rgba(212,175,91,.09),transparent 55%),linear-gradient(145deg,#0a121a,#182632)}
+.receipt-preview-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#fff;box-shadow:0 18px 48px rgba(0,0,0,.38)}
+.receipt-preview-stage iframe{width:100%;height:100%;min-height:420px;border:0;border-radius:10px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.32)}
+.receipt-preview-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;border-top:1px solid rgba(255,255,255,.1);background:linear-gradient(110deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.receipt-preview-footer>span{display:flex;align-items:center;gap:7px;color:#b9c7d1;font-size:11px}
+.receipt-preview-footer>span svg{color:#e6c477}
+.receipt-preview-footer>div{display:flex;align-items:center;gap:9px}
+.receipt-preview-footer .btn-outline{display:inline-flex;align-items:center;gap:7px;border-color:rgba(255,255,255,.2);color:#e5edf2}
+.receipt-preview-footer .btn-primary{display:inline-flex;align-items:center;gap:7px;min-height:40px;background:linear-gradient(115deg,#d5a83e,#f0d17e);color:#1b2530;box-shadow:0 7px 17px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+@media(max-width:680px){.payment-review-heading{align-items:flex-start;flex-direction:column}.payment-review-heading-actions{width:100%;justify-content:space-between}.payment-back-button{font-size:12px}.receipt-preview-modal{height:94dvh;border-radius:16px}.receipt-preview-header{padding:13px}.receipt-preview-footer{align-items:stretch;flex-direction:column;padding:12px}.receipt-preview-footer>div{display:grid;grid-template-columns:1fr 1fr}.receipt-preview-footer>div>*{justify-content:center;padding:9px 7px;font-size:11px}.receipt-preview-stage iframe{min-height:300px}}
