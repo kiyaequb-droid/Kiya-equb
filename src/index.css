@@ -916,7 +916,16 @@
 .chat-quote-card .btn-primary{width:100%;justify-content:center}
 
 .driver-live-map{position:relative;overflow:hidden;background:#e8eee7}
-.driver-live-map>iframe{display:block;width:100%;height:100%;min-height:320px;border:0}
+.driver-live-map-inner,.driver-leaflet-host{position:absolute;inset:0;width:100%;height:100%;min-height:320px}
+.driver-leaflet-host{z-index:1}
+.driver-map-load-error{position:absolute;z-index:5;inset:50% 16px auto;transform:translateY(-50%);padding:14px;border-radius:12px;background:#fff;color:#7f1d1d;text-align:center;box-shadow:0 5px 24px #0002;font-size:12px}
+.driver-map-legend{position:absolute;z-index:500;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;border:1px solid #dfe8dc;border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 3px 14px #17251a20}
+.driver-map-legend span{display:flex;align-items:center;gap:5px;color:#344536;font-size:10px;font-weight:700}
+.driver-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.driver-map-legend i.pickup{background:#d97706}.driver-map-legend i.destination{background:#16a34a}.driver-map-legend i.agent{background:#1769e0}
+.yoya-map-pin-wrap{background:transparent;border:0}
+.yoya-agent-marker{background:transparent;border:0}
+.driver-map-route-label{pointer-events:none}
 .driver-map-route-label{position:absolute;z-index:3;left:12px;top:12px;display:grid;gap:5px;max-width:calc(100% - 24px);padding:10px 12px;border:1px solid #dfe8dc;border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 5px 20px #17251a20}
 .driver-map-route-label .driver-map-caption{color:#22382b;font-size:10px;font-weight:800;letter-spacing:.08em}
 .driver-map-route-label>small{color:#58695c;font-size:10px}
