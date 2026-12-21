@@ -1036,3 +1036,104 @@
  .page-content,.page-content>*,.yoya-auth-modal,.yoya-auth-modal .auth-cube,.yoya-auth-modal .auth-truck,.driver-sheet{animation:none!important}
  .page-content .panel-card,.page-content .metric-card,.page-content .order-card,.page-content .request-card,.page-content .admin-shortcuts button,.side-link,.driver-main-action,.driver-icon-btn{transition:none!important}
 }
+
+
+/* Exact landing-page palette applied to the signed-in application shell. */
+.app-shell{min-height:100vh;background:#f7f8f3!important;color:#142238!important}
+.app-shell .workspace{background:radial-gradient(ellipse at 78% 5%,#e3f4c9 0%,#edf4e4 26%,transparent 57%),linear-gradient(120deg,#f9faf6 0%,#f3f6ed 100%)!important;color:#142238!important}
+.app-shell .main-panel{min-width:0;background:transparent!important}
+.app-shell .page-content{background:transparent!important;color:#142238!important}
+.app-shell .sidebar{background:linear-gradient(160deg,#17283b 0%,#142238 72%,#101e2e 100%)!important;color:#fff!important;border-right:1px solid #ffffff20!important;box-shadow:12px 0 38px #14223818!important}
+.app-shell .sidebar .brand-symbol{background:linear-gradient(145deg,#d7ff85,#9bdc42)!important;color:#173525!important;box-shadow:0 5px 0 #7dbb36,0 10px 20px #244d2b20!important}
+.app-shell .sidebar .brand-word{color:#fff!important}
+.app-shell .sidebar .brand-word span{color:#a8b7a3!important}
+.app-shell .workspace-label{color:#a8b7a3!important}
+.app-shell .side-link{color:#d5dfd3!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+.app-shell .side-link:hover{background:#ffffff12!important;border-color:#ffffff20!important}
+.app-shell .side-link.active{background:linear-gradient(110deg,#c7f36b2e,#c7f36b12)!important;color:#c7f36b!important;border-color:#c7f36b55!important;box-shadow:inset 3px 0 #c7f36b,0 7px 18px #07170d20!important}
+.app-shell .profile-mini b{color:#fff!important}
+.app-shell .profile-mini small{color:#a8b7a3!important}
+.app-shell .workspace-topbar{background:rgba(249,250,246,.9)!important;border-bottom:1px solid rgba(20,34,56,.1)!important;backdrop-filter:blur(18px)!important;box-shadow:0 8px 28px #1a35200a!important}
+.app-shell .workspace-topbar h1{color:#142238!important}
+.app-shell .top-kicker{color:#648b4d!important}
+.app-shell .secure-pill{border:1px solid #dce5d9!important;background:linear-gradient(145deg,#fff,#f5f8f2)!important;color:#345a40!important}
+.app-shell .page-content .panel-card,
+.app-shell .page-content .form-panel,
+.app-shell .page-content .metric-card,
+.app-shell .page-content .order-card,
+.app-shell .page-content .request-card,
+.app-shell .page-content .chat-panel,
+.app-shell .page-content .payment-card,
+.app-shell .page-content .market-preview-card,
+.app-shell .page-content .admin-shortcuts button{
+  border:1px solid #e5eade!important;border-radius:18px!important;
+  background:linear-gradient(155deg,#fff,#f1f5eb)!important;
+  color:#203047!important;box-shadow:0 5px 0 #e2e9dc,0 14px 30px #1f38200b!important;
+}
+.app-shell .page-content .panel-card:hover,
+.app-shell .page-content .metric-card:hover,
+.app-shell .page-content .order-card:hover,
+.app-shell .page-content .request-card:hover,
+.app-shell .page-content .market-preview-card:hover{
+  border-color:#dce7d2!important;box-shadow:0 8px 0 #dce7d2,0 22px 35px #1f382018!important;
+}
+.app-shell .page-content h1,.app-shell .page-content h2,.app-shell .page-content h3,
+.app-shell .page-content .panel-heading h2,.app-shell .page-content .welcome-row h2{color:#142238!important}
+.app-shell .page-content p,.app-shell .page-content .panel-heading p,
+.app-shell .page-content .welcome-row p{color:#657386}
+.app-shell .page-content .eyebrow-small{color:#4d7550!important}
+.app-shell .page-content button.btn-primary,
+.app-shell .page-content .btn-primary,
+.app-shell .page-content button[type="submit"],
+.yoya-auth-modal .auth-form-side button.btn-primary,
+.yoya-driver-screen button.driver-main-action{
+  border:1px solid #a8df50!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#d5ff83,#b7eb5c)!important;
+  color:#183325!important;font-weight:850!important;
+  box-shadow:0 4px 0 #80b83b,0 9px 18px #284f2520!important;
+}
+.app-shell .page-content button.btn-primary:hover,
+.app-shell .page-content .btn-primary:hover,
+.app-shell .page-content button[type="submit"]:hover,
+.yoya-auth-modal .auth-form-side button.btn-primary:hover,
+.yoya-driver-screen button.driver-main-action:hover{
+  background:linear-gradient(145deg,#dcff9b,#c1f16c)!important;
+  box-shadow:0 7px 0 #80b83b,0 14px 23px #284f2528!important;filter:saturate(1.08)
+}
+.app-shell .page-content button.btn-outline,
+.app-shell .page-content .btn-outline,
+.app-shell .page-content .btn-quiet,
+.app-shell .page-content .btn-text{
+  border:1px solid #dce5d9!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#fff,#f5f8f2)!important;color:#345a40!important;
+  box-shadow:0 3px 0 #e4ebe0,0 6px 12px #203b2509!important;
+}
+.app-shell .page-content input,.app-shell .page-content select,.app-shell .page-content textarea{
+  border:1px solid #dce5d9!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#fff,#f5f8f2)!important;color:#142238!important;
+}
+.app-shell .page-content input:focus,.app-shell .page-content select:focus,.app-shell .page-content textarea:focus{
+  border-color:#a8df50!important;box-shadow:0 0 0 4px #c7f36b35!important
+}
+.app-shell .workspace-footer{background:#101e2e!important;border-color:#26394b!important;color:#aab8b8!important}
+
+/* Authentication uses the same hero background and lime CTA, not a separate palette. */
+.yoya-auth-backdrop{background:radial-gradient(ellipse at 78% 42%,#e3f4c9 0%,#edf4e4 26%,transparent 57%),rgba(16,30,46,.88)!important}
+.yoya-auth-modal{background:linear-gradient(120deg,#f9faf6,#f1f5eb)!important;border:1px solid #ffffffb8!important}
+.yoya-auth-modal .auth-visual{background:radial-gradient(ellipse at 72% 52%,#e3f4c9 0%,#b9df8b 26%,transparent 62%),linear-gradient(120deg,#17283b,#101e2e)!important}
+.yoya-auth-modal .auth-visual .brand-word{color:#fff!important}
+.yoya-auth-modal .auth-visual .brand-word span{color:#c7f36b!important}
+.yoya-auth-modal .auth-visual-kicker{color:#c7f36b!important}
+.yoya-auth-modal .auth-form-side{background:linear-gradient(120deg,#f9faf6,#f1f5eb)!important}
+.yoya-auth-modal .auth-form-side button.btn-primary{background:linear-gradient(145deg,#d5ff83,#b7eb5c)!important;color:#183325!important;border:1px solid #a8df50!important;box-shadow:0 4px 0 #80b83b,0 9px 18px #284f2520!important}
+
+/* Driver's background, cards and actions now use the same exact landing colors. */
+.yoya-driver-screen{background:radial-gradient(ellipse at 78% 12%,#e3f4c9 0%,#edf4e4 26%,transparent 57%),linear-gradient(120deg,#f9faf6,#f3f6ed)!important;color:#142238!important}
+.yoya-driver-screen .driver-topbar{background:rgba(249,250,246,.9)!important;border-bottom:1px solid rgba(20,34,56,.1)!important}
+.yoya-driver-screen .driver-brand{color:#142238!important}
+.yoya-driver-screen .driver-sheet{background:linear-gradient(155deg,#fff,#f1f5eb)!important;border:1px solid #e5eade!important}
+.yoya-driver-screen .driver-job-heading h1{color:#142238!important}
+.yoya-driver-screen .driver-trip-stats>div,.yoya-driver-screen .driver-address-row{background:linear-gradient(155deg,#fff,#f1f5eb)!important;border-color:#e5eade!important;color:#203047!important}
+.yoya-driver-screen .driver-main-action{background:linear-gradient(145deg,#d5ff83,#b7eb5c)!important;color:#183325!important}
+.yoya-driver-screen .driver-call-btn{background:linear-gradient(145deg,#fff,#f5f8f2)!important;color:#345a40!important;border:1px solid #dce5d9!important;box-shadow:0 3px 0 #e4ebe0,0 6px 12px #203b2509!important}
+.yoya-driver-screen .driver-map-tools .driver-map-caption,.yoya-driver-screen .driver-recenter,.yoya-driver-screen .driver-map-route-label{background:rgba(249,250,246,.94)!important;color:#345a40!important;border-color:#dce5d9!important}
