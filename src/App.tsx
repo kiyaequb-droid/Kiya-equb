@@ -149,8 +149,9 @@ function App() {
       setAgents((a.data || []) as Agent[])
       const { data: chatRows } = await supabase.from('yoya_chat_messages').select('*').order('created_at', { ascending: true }).limit(500)
       const hydratedChatRows = await Promise.all((chatRows || []).map(async (m:any) => {
-        if (m.message_type !== 'image' || !m.body) return m
-        const { data } = await supabase.storage.from('yoya-chat-images').createSignedUrl(m.body, 60 * 60)
+        if (!['image','payment_receipt'].includes(m.message_type) || !m.body) return m
+        const bucket = m.message_type === 'payment_receipt' ? 'yoya-payment-receipts' : 'yoya-chat-images'
+        const { data } = await supabase.storage.from(bucket).createSignedUrl(m.body, 60 * 60)
         return { ...m, image_url: data?.signedUrl || '' }
       }))
       setChatMessages(hydratedChatRows)
@@ -190,8 +191,9 @@ function App() {
       setServiceRequests(requestRows || [])
       const { data: chatRows } = await supabase.from('yoya_chat_messages').select('*').eq('customer_id', userId).order('created_at', { ascending: true }).limit(300)
       const hydratedChatRows = await Promise.all((chatRows || []).map(async (m:any) => {
-        if (m.message_type !== 'image' || !m.body) return m
-        const { data } = await supabase.storage.from('yoya-chat-images').createSignedUrl(m.body, 60 * 60)
+        if (!['image','payment_receipt'].includes(m.message_type) || !m.body) return m
+        const bucket = m.message_type === 'payment_receipt' ? 'yoya-payment-receipts' : 'yoya-chat-images'
+        const { data } = await supabase.storage.from(bucket).createSignedUrl(m.body, 60 * 60)
         return { ...m, image_url: data?.signedUrl || '' }
       }))
       setChatMessages(hydratedChatRows)
@@ -430,9 +432,14 @@ function App() {
       if (uploadError) throw new Error('Storage upload: ' + uploadError.message)
       const { error: rpcError } = await supabase.rpc(balance ? 'customer_submit_balance_payment' : 'customer_submit_payment', { p_order_id: order.id, p_receipt_path: path })
       if (rpcError) throw new Error('Payment submission: ' + rpcError.message)
+      const { error: chatError } = await supabase.from('yoya_chat_messages').insert({
+        customer_id: session.user.id, sender_id: session.user.id, sender_role: 'customer',
+        message_type: 'payment_receipt', body: path
+      })
+      if (chatError) throw new Error('Payment was submitted, but sharing the receipt in Chat failed: ' + chatError.message)
       await refresh('customer', session.user.id)
       setPage('chat')
-      notify(balance ? 'Remaining balance receipt submitted. YOYA Support will verify it.' : 'Payment receipt submitted. YOYA Support will verify it.')
+      notify(balance ? 'Receipt submitted and shared with YOYA Support. They will verify it.' : 'Receipt submitted and shared with YOYA Support. They will verify it.')
       return true
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Unknown upload error.'
@@ -563,7 +570,7 @@ function App() {
           <section className="main-panel">
             <header className="workspace-topbar"><div className="topbar-leading"><button className="mobile-nav-trigger" onClick={() => setMobileNav(v => !v)} aria-label="Open navigation"><Menu size={19}/></button><div><span className="top-kicker">YOYA DELIVERY / {role.toUpperCase()}</span><h1>{page === 'new' ? 'Request a service' : navItems.find(n => n.id === page)?.label || title}</h1></div></div><div className="topbar-right"><span className="secure-pill"><ShieldCheck size={14}/> Secure workspace</span><button className={refreshing?'icon-button is-spinning':'icon-button'} onClick={async () => { setRefreshing(true); try { await refresh() } catch(e) { notify(e instanceof Error?e.message:'Refresh failed') } finally { setRefreshing(false) } }} title="Refresh data" aria-label="Refresh data" disabled={refreshing}><RefreshCw size={16}/></button><span className="avatar top-avatar">{(profileName || 'Y').slice(0,1).toUpperCase()}</span>{role!=='customer'&&<button className="topbar-signout" onClick={signOut} disabled={busy==='logout'}><LogOut size={15}/>{busy==='logout'?'Signing out…':'Sign out'}</button>}</div></header>
             <div className={page === 'chat' ? 'page-content chat-page-content' : 'page-content'}>
-              {role === 'customer' && page === 'overview' && <CustomerOverview orders={orders} onNew={() => setPage('new')} onOrders={() => setPage('orders')} onMarket={() => setPage('market')} onLive={setCustomerLive} liveEnabled={liveEnabled} busy={busy}/>}
+              {role === 'customer' && page === 'overview' && <CustomerOverview orders={orders} onNew={() => setPage('new')} onOrders={() => setPage('orders')} onMarket={() => setPage('market')} onLive={setCustomerLive} liveEnabled={liveEnabled} busy={busy} settings={settings} onUpload={uploadReceipt}/>}
               {role === 'customer' && page === 'new' && <section className="panel-card form-panel"><div className="panel-heading"><div><span className="eyebrow-small">YOYA SERVICE REQUEST</span><h2>What can we help you with?</h2><p>Tell us what you need. YOYA confirms details and sends your price before proceeding.</p></div><span className="panel-icon"><Package/></span></div>
                 {orderResult ? <div className="success-result"><CheckCircle2 size={34}/><h3>Request sent to YOYA</h3><p>Reference #{shortId(orderResult.request.id)}</p><p>Our team will contact the seller or pickup person, check the route and send your quotation in Chat. No payment is due until you review the quote.</p><button className="btn-primary" onClick={()=>{setOrderResult(null);setPage('orders')}}>View my requests <ArrowRight size={16}/></button></div> : <form onSubmit={createDelivery} className="delivery-form">
                   <div className="service-mode-grid"><button type="button" className={serviceType==='buy_and_deliver'?'service-mode active':'service-mode'} onClick={()=>setServiceType('buy_and_deliver')}><ShoppingBag/><b>Buy & deliver</b><small>YOYA buys the item for you</small></button><button type="button" className={serviceType==='collect_and_deliver'?'service-mode active':'service-mode'} onClick={()=>setServiceType('collect_and_deliver')}><Package/><b>Collect & deliver</b><small>You already have an item elsewhere</small></button><button type="button" className={serviceType==='express_city_to_city'?'service-mode active':'service-mode'} onClick={()=>setServiceType('express_city_to_city')}><Truck/><b>Express city-to-city</b><small>Send between cities</small></button></div>
@@ -651,7 +658,7 @@ function Landing({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => v
     <footer className="landing-footer yoya-footer"><a className="brand-lockup" href="#home"><span className="brand-truck-mark"><Truck size={24} strokeWidth={2.4}/></span><span className="brand-word">YOYA<span>DELIVERY</span></span></a><span>Local delivery, made simple.</span><span>© {new Date().getFullYear()} YOYA Delivery</span></footer>
   </div>
 }
-function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabled, busy }: any) {
+function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabled, busy, settings, onUpload }: any) {
   const active = orders.filter((o: Order) => !['delivered','cancelled'].includes(o.status))
   const categories = [
     { name: 'Food & meals', detail: 'Restaurant meals and snacks', icon: ShoppingBag },
@@ -665,7 +672,7 @@ function CustomerOverview({ orders, onNew, onOrders, onMarket, onLive, liveEnabl
     <div className="section-row"><div><h3>Explore YOYA Market</h3><p>Discover food, essentials and local products. Shopping is coming soon.</p></div><button className="btn-link" onClick={onMarket}>Explore <ArrowRight size={15}/></button></div>
     <div className="market-preview-grid">{categories.map(({name,detail,icon:Icon})=><button key={name} className="market-preview-card" onClick={onMarket}><span><Icon size={21}/></span><b>{name}</b><small>{detail}</small><em>Coming soon</em></button>)}</div>
     <div className="section-row"><div><h3>Recent deliveries</h3><p>Your latest requests and updates.</p></div><button className="btn-link" onClick={onOrders}>View all <ArrowRight size={15}/></button></div>
-    {orders.length ? <div className="order-cards">{orders.slice(0,4).map((o:Order)=><OrderCard key={o.id} order={o} role="customer" onLive={onLive} liveEnabled={liveEnabled} busy={busy}/>)}</div> : <EmptyState icon={Package} title="No deliveries yet" text="Your delivery requests will appear here." action="Request your first service" onClick={onNew}/>}
+    {orders.length ? <div className="order-cards">{orders.slice(0,4).map((o:Order)=><OrderCard key={o.id} order={o} role="customer" onUpload={onUpload} settings={settings} onLive={onLive} liveEnabled={liveEnabled} busy={busy}/>)}</div> : <EmptyState icon={Package} title="No deliveries yet" text="Your delivery requests will appear here." action="Request your first service" onClick={onNew}/>}
   </>
 }
 function ChatComposer({draft,setDraft,imageFile,setImageFile,onSend,busy,placeholder='Write a message…'}:any) {
@@ -684,7 +691,7 @@ function ChatComposer({draft,setDraft,imageFile,setImageFile,onSend,busy,placeho
 function ChatPanel({messages,userId,draft,setDraft,imageFile,setImageFile,onSend,onShareLocation,busy}:any) {
   return <section className="chat-panel chat-fullscreen">
     <header className="chat-screen-header"><span className="chat-support-avatar"><MessageCircle size={19}/></span><div><b>YOYA Support</b><small><i/> Typically replies as soon as possible</small></div><button type="button" className="chat-gps-action" onClick={onShareLocation} disabled={busy==='chat-location'}><MapPin size={15}/>{busy==='chat-location'?'Sharing…':'Share location'}</button></header>
-    <div className="chat-thread">{messages.map((m:any)=><article key={m.id} className={m.sender_id===userId?'chat-message own':'chat-message'}><span className="chat-sender">{m.sender_role==='admin'?'YOYA Support':'You'}</span>{m.message_type==='location'?<div className="chat-location"><MapPin size={17}/><span><b>GPS location shared</b><small>{Number(m.latitude).toFixed(5)}, {Number(m.longitude).toFixed(5)} · ±{Math.round(m.location_accuracy_m||0)}m</small><a href={mapUrl(m.latitude,m.longitude)} target="_blank" rel="noreferrer">Open location <ExternalLink size={12}/></a></span></div>:m.message_type==='image'?<><p>{m.body && !m.body.includes('/') ? m.body : ''}</p>{m.image_url?<a className="chat-image-link" href={m.image_url} target="_blank" rel="noreferrer"><img className="chat-image-message" src={m.image_url} alt="Image attachment"/></a>:<small>Image unavailable</small>}</>:<p>{m.body}</p>}<time>{formatDate(m.created_at)}</time></article>)}
+    <div className="chat-thread">{messages.map((m:any)=><article key={m.id} className={m.sender_id===userId?'chat-message own':'chat-message'}><span className="chat-sender">{m.sender_role==='admin'?'YOYA Support':'You'}</span>{m.message_type==='location'?<div className="chat-location"><MapPin size={17}/><span><b>GPS location shared</b><small>{Number(m.latitude).toFixed(5)}, {Number(m.longitude).toFixed(5)} · ±{Math.round(m.location_accuracy_m||0)}m</small><a href={mapUrl(m.latitude,m.longitude)} target="_blank" rel="noreferrer">Open location <ExternalLink size={12}/></a></span></div>:['image','payment_receipt'].includes(m.message_type)?<><p>{m.message_type==='payment_receipt'?'Payment receipt shared with YOYA Support.':''}</p>{m.image_url?<a className="chat-image-link" href={m.image_url} target="_blank" rel="noreferrer"><img className="chat-image-message" src={m.image_url} alt={m.message_type==='payment_receipt'?'Payment receipt':'Image attachment'}/></a>:<small>Image unavailable</small>}</>:<p>{m.body}</p>}<time>{formatDate(m.created_at)}</time></article>)}
       {!messages.length&&<div className="chat-welcome"><span><MessageCircle size={27}/></span><h2>How can we help?</h2><p>Send a message or share a picture with the YOYA support team.</p></div>}
     </div>
     <ChatComposer draft={draft} setDraft={setDraft} imageFile={imageFile} setImageFile={setImageFile} onSend={onSend} busy={busy} placeholder="Message YOYA…"/>
@@ -695,7 +702,7 @@ function AdminChatPanel({messages,selectedCustomer,setSelectedCustomer,draft,set
   const current=messages.filter((m:any)=>m.customer_id===selectedCustomer)
   return <section className="chat-panel chat-fullscreen admin-chat-fullscreen">
     <aside className="chat-customers"><b>Conversations</b>{customerIds.map((id:any)=><button key={id} className={selectedCustomer===id?'active':''} onClick={()=>setSelectedCustomer(id)}><UserCircle size={18}/><span>Customer {shortId(id)}</span><small>{messages.filter((m:any)=>m.customer_id===id).length} messages</small></button>)}</aside>
-    <div className="admin-chat-main">{selectedCustomer?<><header className="chat-screen-header"><span className="chat-support-avatar"><UserCircle size={19}/></span><div><b>Customer {shortId(selectedCustomer)}</b><small><i/> YOYA support conversation</small></div></header><div className="chat-thread">{current.map((m:any)=><article key={m.id} className={m.sender_role==='admin'?'chat-message own':'chat-message'}><span className="chat-sender">{m.sender_role==='admin'?'YOYA Support':'Customer '+shortId(m.customer_id)}</span>{m.message_type==='location'?<div className="chat-location"><MapPin size={17}/><span><b>Customer GPS location</b><small>{Number(m.latitude).toFixed(5)}, {Number(m.longitude).toFixed(5)}</small><a href={mapUrl(m.latitude,m.longitude)} target="_blank" rel="noreferrer">Open map <ExternalLink size={12}/></a></span></div>:m.message_type==='image'?<>{m.image_url?<a className="chat-image-link" href={m.image_url} target="_blank" rel="noreferrer"><img className="chat-image-message" src={m.image_url} alt="Image attachment"/></a>:<small>Image unavailable</small>}</>:<p>{m.body}</p>}<time>{formatDate(m.created_at)}</time></article>)}</div><ChatComposer draft={draft} setDraft={setDraft} imageFile={imageFile} setImageFile={setImageFile} onSend={onSend} busy={busy} placeholder="Reply to customer…" admin/> </>:<EmptyState icon={MessageCircle} title="Choose a conversation" text="Customer messages and shared locations will appear here."/>}</div>
+    <div className="admin-chat-main">{selectedCustomer?<><header className="chat-screen-header"><span className="chat-support-avatar"><UserCircle size={19}/></span><div><b>Customer {shortId(selectedCustomer)}</b><small><i/> YOYA support conversation</small></div></header><div className="chat-thread">{current.map((m:any)=><article key={m.id} className={m.sender_role==='admin'?'chat-message own':'chat-message'}><span className="chat-sender">{m.sender_role==='admin'?'YOYA Support':'Customer '+shortId(m.customer_id)}</span>{m.message_type==='location'?<div className="chat-location"><MapPin size={17}/><span><b>Customer GPS location</b><small>{Number(m.latitude).toFixed(5)}, {Number(m.longitude).toFixed(5)}</small><a href={mapUrl(m.latitude,m.longitude)} target="_blank" rel="noreferrer">Open map <ExternalLink size={12}/></a></span></div>:['image','payment_receipt'].includes(m.message_type)?<>{m.message_type==='payment_receipt'&&<p>Customer submitted a payment receipt.</p>}{m.image_url?<a className="chat-image-link" href={m.image_url} target="_blank" rel="noreferrer"><img className="chat-image-message" src={m.image_url} alt={m.message_type==='payment_receipt'?'Payment receipt':'Image attachment'}/></a>:<small>Image unavailable</small>}</>:<p>{m.body}</p>}<time>{formatDate(m.created_at)}</time></article>)}</div><ChatComposer draft={draft} setDraft={setDraft} imageFile={imageFile} setImageFile={setImageFile} onSend={onSend} busy={busy} placeholder="Reply to customer…" admin/> </>:<EmptyState icon={MessageCircle} title="Choose a conversation" text="Customer messages and shared locations will appear here."/>}</div>
   </section>
 }
 function AccountPanel({name,email,onSignOut}:any) {
